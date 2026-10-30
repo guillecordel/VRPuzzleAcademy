@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Android;
+using UnityEditor.Build;
 using UnityEditor.PackageManager.UI;
 using UnityEditor.SceneManagement;
 using UnityEditor.XR.Management;
@@ -15,6 +16,7 @@ using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR;
+using UnityEngine.XR.OpenXR.Features;
 using UnityEngine.XR.OpenXR.Features.MetaQuestSupport;
 using UnityEngine.XR.Hands.OpenXR;
 using Unity.XR.CoreUtils;
@@ -87,10 +89,10 @@ namespace VRPuzzleAcademy.Editor
             Validate(SceneManager.GetActiveScene(), false);
         }
 
-        private static void ImportSample(System.Collections.Generic.IReadOnlyList<Sample> samples, string displayName)
+        private static void ImportSample(System.Collections.Generic.IEnumerable<Sample> samples, string displayName)
         {
             var sample = samples.FirstOrDefault(candidate => candidate.displayName == displayName);
-            if (sample == null)
+            if (string.IsNullOrEmpty(sample.displayName))
                 throw new InvalidOperationException($"XRI {XriVersion} does not expose sample '{displayName}'.");
             if (!sample.isImported && !sample.Import(Sample.ImportOptions.None))
                 throw new InvalidOperationException($"Unity failed to import XRI sample '{displayName}'.");
@@ -135,7 +137,7 @@ namespace VRPuzzleAcademy.Editor
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel34;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             var graphicsApis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
             if (graphicsApis.Length == 0 || graphicsApis[0] != GraphicsDeviceType.Vulkan)
                 PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
@@ -250,7 +252,7 @@ namespace VRPuzzleAcademy.Editor
             if (PlayerSettings.Android.minSdkVersion != AndroidSdkVersions.AndroidApiLevel32 ||
                 PlayerSettings.Android.targetSdkVersion != AndroidSdkVersions.AndroidApiLevel34 ||
                 PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64 ||
-                PlayerSettings.GetScriptingBackend(BuildTargetGroup.Android) != ScriptingImplementation.IL2CPP)
+                PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP)
                 errors.Add("Android player settings must be API 32 min, API 34 target, ARM64 and IL2CPP.");
             var graphicsApis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
             if (graphicsApis.Length == 0 || graphicsApis[0] != GraphicsDeviceType.Vulkan)

@@ -132,7 +132,7 @@ namespace VRPuzzleAcademy.Editor
             text.fontSize = fontSize;
             text.color = Color.white;
             text.alignment = TextAlignmentOptions.Midline;
-            text.enableWordWrapping = true;
+            text.textWrappingMode = TextWrappingModes.Normal;
             return text;
         }
 
