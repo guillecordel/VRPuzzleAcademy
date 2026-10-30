@@ -35,3 +35,13 @@
 - Severidad: Gate de aceptación M2 abierto.
 - Estado: Pendiente.
 - Resolución: Seguir la prueba manual de cabeza, ambas manos y botón con índice descrita en el plan de pruebas. No inferir resultado desde Editor o compilación.
+
+## K-005 — `OpenXRFeature` no se resolvía en el script de configuración
+
+- Fecha: 2026-10-30
+- Fase: M2
+- Reproducción: Unity reportó `QuestHandsSetup.cs(144,40): error CS0246: The type or namespace name 'OpenXRFeature' could not be found` en la firma de `SetEnabled`.
+- Severidad: Bloqueante para compilar los comandos de configuración XR.
+- Causa: el script usaba `OpenXRFeature` desde `UnityEngine.XR.OpenXR.Features`, pero faltaba el `using` de ese namespace. `com.unity.xr.openxr` 1.15.1 sí estaba fijado en `Packages/manifest.json`, resuelto en `packages-lock.json` y presente en `Library/PackageCache`; no había `.asmdef` del proyecto que requiriera referencia manual.
+- Estado: Corregida en código; falta confirmar la recarga/Console del Editor activo.
+- Resolución: añadido `using UnityEngine.XR.OpenXR.Features;`. La compilación con Roslyn y response files de Unity detectó además que `Sample.FindByPackage` devuelve `IEnumerable<Sample>` y que `Sample` es un struct; se corrigieron la firma del helper y la comprobación de ausencia. Se migraron también APIs obsoletas a `NamedBuildTarget.Android` y `TMP_Text.textWrappingMode`. La compilación local directa con referencias/responses de Unity terminó con código 0 y sin salida de errores/warnings; esto no equivale a observar la Console del Editor.

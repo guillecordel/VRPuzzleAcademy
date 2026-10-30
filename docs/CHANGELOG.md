@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-10-30 — Corrección de compilación M2
+
+- Añadido el namespace `UnityEngine.XR.OpenXR.Features` que declara `OpenXRFeature`, usado por el helper de configuración.
+- Confirmado que OpenXR 1.15.1 está resuelto y que el script pertenece a `Assembly-CSharp-Editor` (no hay asmdef de proyecto que necesite referencias adicionales).
+- La compilación con response files del Editor reveló que `Sample.FindByPackage` devuelve `IEnumerable<Sample>` y `Sample` es un struct; corregidos ambos tipos.
+- Migradas APIs obsoletas de backend Android a `NamedBuildTarget.Android` y de TMP a `textWrappingMode`.
+- Compilación directa con el Roslyn incluido en Unity y response files/referencias del proyecto: exit code 0, sin errores ni warnings. No se abrió Unity ni se observó la Console; esa comprobación sigue pendiente.
+
 ## 2026-10-30 — M2: preparación de Quest hand tracking
 
 - Confirmado por inspección que el objeto anterior llamado XR Origin era solo placeholder; cámara sin `TrackedPoseDriver` y sin manos/interactores.
