@@ -27,15 +27,14 @@ El Editor batch no pudo conectar con Unity Licensing Client en el sandbox. Confi
 
 ## Proyecto y paquetes XR
 
-El manifiesto fija XR Plug-in Management 4.5.4, OpenXR 1.15.1, XR Interaction Toolkit 3.3.2 y XR Hands 1.6.3, versiones verificadas en documentación oficial de Unity y Meta. Dejar que Unity Package Manager resuelva esos paquetes. Importar Meta XR All-in-One 207.0 desde Unity Asset Store/Package Manager y completar la configuración con Meta XR Project Setup Tool; no instalar el plugin Oculus XR antiguo junto a OpenXR.
+El manifiesto fija XR Plug-in Management 4.5.4, OpenXR 1.15.1, XR Interaction Toolkit 3.3.2 y XR Hands 1.6.3; las cuatro dependencias están resueltas en `Library/PackageCache`. El flujo actual usa OpenXR y el sample oficial de manos XRI. Meta XR All-in-One/Interaction SDK no está instalado y no se debe describir como presente; reevaluarlo al implementar agarres del puzzle o si una función concreta lo requiere. No instalar el plugin Oculus XR antiguo junto a OpenXR.
 
 Cuando el Editor esté activo y los paquetes hayan resuelto:
 
-1. Importar TMP Essential Resources desde `Window > TextMeshPro > Import TMP Essential Resources`.
-2. Ejecutar `VR Puzzle Academy > Build first VR scene` para generar `Assets/_VRPuzzleAcademy/Scenes/MainScene.unity`.
-3. Ejecutar `VR Puzzle Academy > Hands > 1. Import official XRI hands samples`, esperar importación y compilación.
-4. Ejecutar `VR Puzzle Academy > Hands > 2. Configure Quest 2 hand tracking`, luego `... > 3. Validate Quest 2 hand setup`. Confirmar OpenXR Android loader y los features Meta Quest Support, XR Hand Tracking Subsystem y Meta Hand Tracking Aim en Project Settings.
-5. Confirmar Android ARM64/IL2CPP, min API 32, target API 34, Vulkan/OpenGLES3 y MainScene primera/enabled en Build Profiles.
+1. TMP Essentials y `MainScene` ya están importados/generados en esta copia; si se crea un workspace limpio, importa TMP Essentials y ejecuta `VR Puzzle Academy > Build first VR scene` solo si MainScene no existe.
+2. Ejecutar `VR Puzzle Academy > Hands > 1. Import official XRI hands samples`, esperar importación y compilación.
+3. Ejecutar `VR Puzzle Academy > Hands > 2. Configure Quest 2 hand tracking`, luego `... > 3. Validate Quest 2 hand setup`. Confirmar OpenXR Android loader y los features Meta Quest Support, XR Hand Tracking Subsystem y Meta Hand Tracking Aim en Project Settings.
+4. Confirmar Android ARM64/IL2CPP, min API 32, target API 34, Vulkan/OpenGLES3 y MainScene primera/enabled en Build Profiles.
 
 El generador crea un escenario estático y botón World Space. La automatización de manos usa el sample oficial XRI `Hands Interaction Demo`; aún debe ejecutarse y pasar la prueba física antes de considerar implementado el poke.
 

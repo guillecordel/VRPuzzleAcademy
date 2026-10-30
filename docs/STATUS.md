@@ -17,7 +17,7 @@
 | Configuración OpenXR previa | Existe `OpenXRLoader.asset` y el perfil OpenXR, pero no hay `XRGeneralSettingsPerBuildTarget` Android registrado; Meta Quest y Hand Tracking estaban desactivados | Inspección de assets; no habilitado para APK todavía |
 | Setup preparado | Script de Editor idempotente importa samples XRI oficiales, asigna loader/features Android, añade rig, configura raycaster y valida | Código creado; requiere ejecutar menú Unity y compilar allí |
 | GPU del Editor | Unity reportó Mesa Intel Graphics (ADL GT2), OpenGL 4.6 y fallback de threading no soportado por OpenGL; sin errores de shader en líneas consultadas | Log local; falta captura/reproducción; causa no determinada |
-| ADB / Quest | ADB 37.0.0.p1 está instalado; el sandbox no permite iniciar daemon/acceder a USB | Pendiente fuera del sandbox |
+| ADB / Quest | ADB 37.0.0.p1 está instalado; `adb devices -l` ejecutado fuera del sandbox devuelve lista vacía | No hay Quest conectado/detectado ahora; pendiente |
 | Prueba física | No se ha instalado ni ejecutado APK en Quest 2 | Pendiente; no se afirma que manos ni UI funcionen en hardware |
 
 ## Gates

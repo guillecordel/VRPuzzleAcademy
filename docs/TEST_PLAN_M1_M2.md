@@ -23,7 +23,7 @@ Actualizado: 2026-10-30. El usuario confirmó cero errores y warnings después d
 
 ## Prueba física Quest 2 requerida (no ejecutada)
 
-Precondiciones: Quest 2 en Developer Mode, seguimiento de manos habilitado en el sistema, cable USB de datos, autorización de depuración aceptada en el visor y ADB mostrando `device`. En esta sesión ADB no accedió a sockets/USB desde sandbox.
+Precondiciones: Quest 2 en Developer Mode, seguimiento de manos habilitado en el sistema, cable USB de datos, autorización de depuración aceptada en el visor y ADB mostrando `device`. El último `adb devices -l` fuera del sandbox devolvió lista vacía; no había visor conectado/detectado.
 
 1. Ejecutar `adb devices -l`; estado esperado `device`.
 2. Instalar `adb install -r <ruta-apk>` y abrir app. Confirmar entrada VR inmersiva y que la vista sigue movimiento suave de cabeza.

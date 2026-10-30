@@ -8,6 +8,7 @@
 - Preparados valores de Player Settings Android ARM64/IL2CPP, API mínima 32, target 34, Vulkan y fallback OpenGLES3.
 - Documentada aceptación física pendiente y revisión de artefactos sin alterar el sistema anfitrión.
 - Confirmado en código de XR Hands 1.6.3 que, con Meta Quest Support y Hand Tracking habilitados, el build hook incorpora `com.oculus.permission.HAND_TRACKING` y la feature opcional `oculus.software.handtracking`.
+- Ejecutado `adb devices -l` fuera del sandbox: no hay dispositivos conectados en este momento.
 - No se declara funcional el seguimiento: menú aún no ejecutado, sin APK y sin prueba Quest 2.
 
 ## 2026-10-30 — M1: escena base y dependencias

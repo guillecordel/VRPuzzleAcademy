@@ -4,10 +4,10 @@
 
 - Fecha: 2026-10-30
 - Fase: M0/M2
-- Reproducción: `adb devices -l` no inicia el daemon por acceso denegado al socket/USB; `/dev/bus/usb` no está disponible en el contexto actual.
+- Reproducción: dentro del sandbox `adb devices -l` no iniciaba el daemon por acceso al socket/USB. Repetido fuera del sandbox el 2026-10-30, ADB muestra `List of devices attached` sin entradas.
 - Severidad: Bloqueante para instalar el APK y verificar Quest.
 - Estado: Abierta.
-- Resolución: Ejecutar ADB en una terminal de usuario autorizada con Quest conectado en modo desarrollador; aceptar el diálogo de depuración USB del visor. No modificar reglas/permisos del sistema sin diagnóstico y autorización.
+- Resolución: Conectar Quest 2 con cable de datos, habilitar Developer Mode y aceptar el diálogo de depuración USB; repetir `adb devices -l`. No modificar reglas/permisos del sistema sin diagnóstico y autorización.
 
 ## K-002 — Artefactos gráficos de Scene View sin captura reproducible
 
