@@ -33,11 +33,11 @@ Cuando el Editor esté activo y los paquetes hayan resuelto:
 
 1. Importar TMP Essential Resources desde `Window > TextMeshPro > Import TMP Essential Resources`.
 2. Ejecutar `VR Puzzle Academy > Build first VR scene` para generar `Assets/_VRPuzzleAcademy/Scenes/MainScene.unity`.
-3. Importar XR Interaction Toolkit Starter Assets. Añadir XR Origin (Action-based), XR Interaction Manager, Input System UI Input Module y los interactors de ray/poke siguiendo los samples oficiales de esa versión.
-4. En Project Settings > XR Plug-in Management, activar OpenXR para Android y seleccionar OpenXR en la pestaña Meta Quest. Completar los feature groups sugeridos por Meta Project Setup Tool y activar Hand Tracking.
-5. Revisar y probar `MainScene` antes de seleccionarla como escena inicial del build.
+3. Ejecutar `VR Puzzle Academy > Hands > 1. Import official XRI hands samples`, esperar importación y compilación.
+4. Ejecutar `VR Puzzle Academy > Hands > 2. Configure Quest 2 hand tracking`, luego `... > 3. Validate Quest 2 hand setup`. Confirmar OpenXR Android loader y los features Meta Quest Support, XR Hand Tracking Subsystem y Meta Hand Tracking Aim en Project Settings.
+5. Confirmar Android ARM64/IL2CPP, min API 32, target API 34, Vulkan/OpenGLES3 y MainScene primera/enabled en Build Profiles.
 
-El generador crea un escenario estático y botón World Space. No sustituye la configuración de XR Origin ni los interactors de Starter Assets; el poke/pinch solo se considera implementado cuando esos componentes oficiales estén en escena y se validen.
+El generador crea un escenario estático y botón World Space. La automatización de manos usa el sample oficial XRI `Hands Interaction Demo`; aún debe ejecutarse y pasar la prueba física antes de considerar implementado el poke.
 
 ## ADB y Quest
 

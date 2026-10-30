@@ -10,13 +10,14 @@ Revisión de compatibilidad: 2026-10-30. Las versiones de Unity, Meta XR y Unity
 | Soporte Android Unity | Android Build Support + Android SDK/NDK + OpenJDK embebidos | Directorio `AndroidPlayer` presente en el editor instalado. |
 | JDK | OpenJDK Temurin 17.0.18 embebido | `java -version` en la ruta Unity confirma 17.0.18. |
 | NDK | r27c, `27.2.12479018` | Confirmado en `NDK/source.properties`. |
-| Android SDK | Android 34/35/36, Build Tools 36.0.0, platform-tools | Directorios y artefactos presentes en AndroidPlayer/SDK. Falta validar aceptación de licencias/build. |
-| XR Plugin Management | `com.unity.xr.management` 4.5.4 | Versión confirmada en manual oficial Unity 4.5.4; añadido al manifiesto, pendiente de resolución UPM. |
-| Unity OpenXR | `com.unity.xr.openxr` 1.15.1 | Recomendada por Meta para Unity 6; añadido al manifiesto, pendiente de resolución UPM. |
-| XR Interaction Toolkit | `com.unity.xr.interaction.toolkit` 3.3.2 | Versión de documentación Unity 3.3; añadido al manifiesto, pendiente de resolución UPM. |
-| XR Hands | `com.unity.xr.hands` 1.6.3 | Documentación Unity 1.6.3; añadido al manifiesto, pendiente de resolución UPM. |
-| Meta XR | Meta XR All-in-One 207.0 / Interaction SDK | Unity mínimo compatible verificado. Importación requiere Asset Store/UPM con autenticación interactiva; no se añadieron endpoints o dependencias no verificadas. |
-| Interacción de manos | Meta XR Interaction SDK, con UI poke/pinch y agarre manual según Building Blocks/API documentada | Meta recomienda Interaction SDK; aún no se ha importado ni probado. SDK All-in-One 207.0 incluye Core e Interaction Essentials/SDK y requiere mínimo Unity 6000.0.66f2. |
+| Android SDK | Android platforms 34–36, Build Tools 36.0.0, platform-tools | Directorios presentes en AndroidPlayer/SDK; build y licencias aún no probados. |
+| XR Plugin Management | `com.unity.xr.management` 4.5.4 | Resuelto en `Library/PackageCache`; requiere persistir la configuración Android desde Editor. |
+| Unity OpenXR | `com.unity.xr.openxr` 1.15.1 | Resuelto; Meta lo recomienda con Unity 6. Loader Android y Meta Quest feature aún deben activarse. |
+| XR Interaction Toolkit | `com.unity.xr.interaction.toolkit` 3.3.2 | Resuelto; contiene muestras oficiales Starter Assets y Hands Interaction Demo. |
+| XR Hands | `com.unity.xr.hands` 1.6.3 | Resuelto; feature OpenXR del subsistema de manos estaba desactivada. |
+| Meta XR | Meta XR All-in-One / Interaction SDK | No instalado. La configuración inicial utiliza el rig XRI Hands Demo mediante OpenXR y no equivale a importar Meta Interaction SDK. Revaluar al implementar agarre del puzzle/Building Blocks. |
+| Interacción de manos | Prefab `XR Origin Hands (XR Rig)` de XRI Hands Interaction Demo; dos `XRPokeInteractor` y `TrackedDeviceGraphicRaycaster` en UI World Space | Automatización preparada; falta importar/aplicar en Editor y probar en Quest. |
+| Android Quest | ARM64, IL2CPP, min API 32, target API 34; Vulkan primario, OpenGLES3 fallback | Valores preparados por el menú de configuración. Meta recomienda min 32/target 34 para Quest 2; no se ha compilado APK. |
 | Dispositivo | Meta Quest 2, Android ARM64 | Objetivo solicitado; ningún dispositivo detectado ni probado todavía. |
 | Lenguaje/pruebas | C# y Unity Test Framework (Edit Mode para lógica pura) | Decisión de arquitectura del proyecto; aún no existe proyecto Unity. |
 
@@ -30,11 +31,11 @@ Revisión de compatibilidad: 2026-10-30. Las versiones de Unity, Meta XR y Unity
 - [Compatibilidad de Unity y OpenXR](https://developers.meta.com/vr/documentation/unity/unity-and-openxr-compatibility/): Horizon OS/OpenXR y requisitos generales.
 - [XR Plugin Management para Meta VR](https://developers.meta.com/vr/documentation/unity/unity-xr-plugin/): recomienda Unity OpenXR Plugin 1.15.1 con Unity 6.
 - [Configuración de hand tracking](https://developers.meta.com/vr/documentation/unity/unity-handtracking-hands-setup/): flujo de manos y permisos.
+- [Manifiesto de release Meta Horizon OS](https://developers.meta.com/vr/resources/publish-mobile-manifest/): APIs recomendadas para Quest 2.
 
 ## Decisiones pendientes de gate
 
-- Confirmar resolución y compatibilidad de paquetes XR con Unity 6000.3.27f2 desde el Editor.
-- Añadir OpenXR Android loader y Meta Quest feature group a Project Settings mediante interfaz/Project Setup Tool; no se serializan a mano.
-- Importar Meta XR SDK 207.0 e Interaction SDK desde el canal oficial autorizado y completar hand tracking building blocks.
+- Ejecutar el menú de Editor que importa los samples XRI y configura el loader/features Android; verificarlo en Project Settings y Console.
+- Decidir si el flujo futuro de agarre del puzzle requiere Meta XR SDK/Interaction SDK; no está instalado en esta etapa.
 - Resolver detección USB/libusb y validar ADB con Quest conectado fuera del sandbox.
 - Confirmar driver gráfico/hardware para desarrollo; el Editor ya existe, pero `nvidia-smi` no se comunica con el driver y glxinfo no abrió `:0` desde el contexto de automatización.

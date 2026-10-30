@@ -1,37 +1,37 @@
 # Incidencias conocidas
 
-## K-001 — Herramientas Unity/Android ausentes
+## K-001 — USB y Quest no accesibles desde este sandbox
 
 - Fecha: 2026-10-30
-- Fase: M0
-- Reproducción original: en la inspección inicial `command -v unityhub`, `command -v unity` y `command -v adb` no devolvían ruta. Al 2026-10-30, Unity Hub/Editor y ADB ya están instalados.
-- Severidad: Bloqueante para M1.
-- Estado: Resuelta en este entorno; Hub, Editor y ADB ya instalados. USB sigue en K-002.
-- Resolución: Instalar Unity Hub/Editor con módulos Android y ADB tras autorización y acciones interactivas.
-
-## K-002 — La inspección gráfica/USB está incompleta
-
-- Fecha: 2026-10-30
-- Fase: M0
-- Reproducción: `nvidia-smi` no logra comunicarse con el driver; `glxinfo -B` no puede abrir `:0`; en la inspección inicial `lsusb` falló con libusb `-99`. En esta sesión `adb devices -l` no pudo iniciar el daemon porque no había `/dev/bus/usb` y el sandbox denegó el socket local.
-- Severidad: Media para editor; bloqueante para instalación y prueba en Quest hasta diagnóstico.
+- Fase: M0/M2
+- Reproducción: `adb devices -l` no inicia el daemon por acceso denegado al socket/USB; `/dev/bus/usb` no está disponible en el contexto actual.
+- Severidad: Bloqueante para instalar el APK y verificar Quest.
 - Estado: Abierta.
-- Resolución: Repetir con sesión gráfica y Quest conectado; revisar driver, cable, ADB y permisos específicos sin relajar seguridad global.
+- Resolución: Ejecutar ADB en una terminal de usuario autorizada con Quest conectado en modo desarrollador; aceptar el diálogo de depuración USB del visor. No modificar reglas/permisos del sistema sin diagnóstico y autorización.
 
-## K-003 — XR/Meta packages aún no resueltos
+## K-002 — Artefactos gráficos de Scene View sin captura reproducible
 
 - Fecha: 2026-10-30
 - Fase: M1/M2
-- Reproducción: `Library/PackageCache` no contiene OpenXR, XR Plug-in Management, XR Interaction Toolkit, XR Hands ni Meta XR. El Editor batch no pudo abrir el proyecto porque otra instancia lo mantiene abierto y Licensing Client no está disponible en el contexto sandbox.
-- Severidad: Bloqueante para compilar y validar la escena XR.
-- Estado: Abierta; versiones de Unity XR fijadas en manifest, falta resolver UPM e importar Meta SDK desde canal autenticado.
-- Resolución: Resolver dependencias desde Editor, importar Meta XR 207.0 y configurar con Meta XR Project Setup Tool.
+- Reproducción: el usuario observa artefactos en Scene View; no se recibió captura ni secuencia exacta. El log del Editor identifica renderer Mesa Intel ADL GT2 / OpenGL 4.6 y un fallback de threading no soportado por OpenGL. No aparecen errores de shader en las líneas consultadas; no hay evidencia suficiente para atribuirlo a URP, shader, GPU o driver.
+- Severidad: Media; afecta a la edición/inspección visual, no está confirmado en el build.
+- Estado: Abierta, diagnóstico no concluyente.
+- Resolución: Capturar Scene View y Game View, indicar si el artefacto persiste tras recompilar shader/abrir escena y revisar Editor.log. No se modificaron drivers ni configuración del sistema.
 
-## K-004 — Escena inicial pendiente de generación y validación en Editor
+## K-003 — Escena no configurada para XR Android hasta ejecutar menú
 
 - Fecha: 2026-10-30
-- Fase: M1
-- Reproducción: ejecutar `VR Puzzle Academy > Build first VR scene` después de que Unity compile los scripts e importar TMP Essentials; aún no se ha ejecutado por el bloqueo de instancia del Editor.
-- Severidad: Alta para M1.
-- Estado: Abierta.
-- Resolución: Ejecutar el generador, añadir componentes XR oficiales de Starter Assets y comprobar la escena y el build Android.
+- Fase: M2
+- Reproducción: `MainScene` tenía solo un GameObject placeholder, cámara sin `TrackedPoseDriver`, ningún XROrigin/interactor de manos, y un `GraphicRaycaster` estándar. Existía `OpenXRLoader.asset`, pero no configuración XR Management Android; features Meta Quest y Hand Tracking apagadas.
+- Severidad: Bloqueante para build VR.
+- Estado: Automatización añadida; la configuración persistida está pendiente de ejecutar en Unity.
+- Resolución: Importar samples oficiales XRI 3.3.2 y ejecutar los menús descritos en `docs/TEST_PLAN_M1_M2.md`.
+
+## K-004 — No hay aceptación física de manos
+
+- Fecha: 2026-10-30
+- Fase: M2
+- Reproducción: no se dispone de resultado de APK instalado/ejecutado en Quest 2.
+- Severidad: Gate de aceptación M2 abierto.
+- Estado: Pendiente.
+- Resolución: Seguir la prueba manual de cabeza, ambas manos y botón con índice descrita en el plan de pruebas. No inferir resultado desde Editor o compilación.

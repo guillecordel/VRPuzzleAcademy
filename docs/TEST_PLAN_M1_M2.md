@@ -1,39 +1,41 @@
-# Verificación M1/M2 — escena VR y manos
+# Plan de pruebas M1/M2 — primera escena Quest
 
-Actualizado: 2026-10-30
+Actualizado: 2026-10-30. El usuario confirmó cero errores y warnings después de generar MainScene. No se ha realizado build ni prueba física Quest 2.
 
-## Automatizable en este entorno
+## Preparación y verificación automatizada en Unity Editor
 
-| Verificación | Resultado actual |
-| --- | --- |
-| Versión Editor frente a `ProjectVersion.txt` | Coinciden: `6000.3.27f2` |
-| Android Build Support | `Editor/Data/PlaybackEngines/AndroidPlayer` existe |
-| SDK / Build Tools | SDK platforms 34–36 y Build Tools 36.0.0 presentes |
-| NDK | r27c (`27.2.12479018`) presente |
-| JDK | Temurin OpenJDK 17.0.18 presente |
-| ADB | `37.0.0.p1` está instalado; daemon no puede abrir socket USB en este sandbox |
-| Paquetes XR en manifest | Versiones fijadas en `Packages/manifest.json`; lock/cache aún no los resuelven |
-| Compilación de scripts/escena | Pendiente: no se pudo abrir batch mientras el Editor tenía el proyecto en uso y Licensing Client no estaba disponible en el sandbox |
-| APK | No generado |
+1. Abrir `VRPuzzleAcademy/` en Unity `6000.3.27f2` y esperar a que compile.
+2. Ejecutar `VR Puzzle Academy > Hands > 1. Import official XRI hands samples`. Importa desde Package Manager UI Starter Assets y Hands Interaction Demo de XRI `3.3.2`, sin forzar sobrescrituras.
+3. Esperar importación/recompilación y confirmar que no hay errores.
+4. Ejecutar `VR Puzzle Academy > Hands > 2. Configure Quest 2 hand tracking`.
+5. Ejecutar `VR Puzzle Academy > Hands > 3. Validate Quest 2 hand setup`. Valida una escena activa MainScene, un `XROrigin`, cámara con `TrackedPoseDriver`, dos `XRPokeInteractor`, al menos dos `XRHandTrackingEvents`, un `EventSystem` con `InputSystemUIInputModule`, raycaster rastreado en cada Canvas World Space, botón Start, escena enabled y OpenXR/Android.
+6. En Project Settings / XR Plug-in Management / Android confirmar OpenXR loader. En OpenXR, Meta Quest Support, XR Hand Tracking Subsystem y Meta Hand Tracking Aim deben estar habilitados.
+7. Confirmar Android ARM64/IL2CPP, min API 32, target API 34, Vulkan con OpenGLES3 de fallback. MainScene debe ser primera y enabled en la lista global usada por Build Profiles.
+8. Comprobar Console sin errores/warnings y guardar. En File > Build Profiles seleccionar Android/Meta Quest, confirmar MainScene en Scenes In Build y generar un Development Build APK. Compilar no valida seguimiento de manos.
+9. Revisar el manifest generado: categoría VR, target Quest, `com.oculus.permission.HAND_TRACKING` y feature opcional `oculus.software.handtracking` deben ser coherentes con los features activos. XR Hands 1.6.3 añade estos elementos cuando OpenXR Meta Quest Support y Hand Tracking están habilitados.
 
-## Revisión en Unity Editor
+## Revisión manual de escena
 
-1. Abrir `VRPuzzleAcademy/` en Unity `6000.3.27f2`; resolver paquetes sin errores.
-2. Confirmar en Package Manager XR Plug-in Management 4.5.4, OpenXR 1.15.1, XR Interaction Toolkit 3.3.2 y XR Hands 1.6.3.
-3. Importar Meta XR SDK 207.0 por el canal oficial y ejecutar las correcciones recomendadas de Meta XR Project Setup Tool.
-4. Importar TMP Essentials y ejecutar el menú `VR Puzzle Academy > Build first VR scene`.
-5. Añadir el XR Origin Action-based y los interactors/raycaster de Starter Assets; configurar OpenXR Android y Meta Quest Hand Tracking desde Project Settings/Meta tool.
-6. Revisar Console sin errores, abrir `MainScene`, verificar la cámara y botón, y ejecutar Play Mode según simulación disponible.
-7. Ejecutar Edit Mode tests cuando se añadan pruebas de lógica; no existe aún suite propia.
+- Debe haber un solo `XROrigin` y un solo `EventSystem`; el menú aborta ante duplicados en vez de elegir/eliminar uno.
+- XR Origin Hands prefab de XRI incluye cámara/pose de cabeza y manos izquierda/derecha con eventos, pose del índice y poke interactor.
+- Canvas Welcome Panel usa `TrackedDeviceGraphicRaycaster`; Start Button conserva Unity UI `Button` y el callback `WelcomeButton`.
+- El gesto inicial esperado es acercar el índice (poke). El validador del Editor no genera datos de tracking.
 
-## Prueba física requerida en Quest 2
+## Prueba física Quest 2 requerida (no ejecutada)
 
-- Configurar Android como plataforma, ARM64 y backend IL2CPP; construir APK sin errores.
-- Con modo desarrollador activo y ADB autorizado, confirmar `adb devices -l` muestra `device`, instalar APK y lanzar aplicación.
-- En el visor, activar Hand Tracking y dejar ambos mandos fuera de uso.
-- Confirmar imagen estereoscópica estable, posición de cámara correcta y representación de ambas manos.
-- Tocar el botón con poke y/o pinch; confirmar que muestra el mensaje de respuesta una sola vez.
-- Repetir con pérdida temporal de seguimiento, diferente iluminación y mano izquierda/derecha.
-- Registrar modelo/versión de Horizon OS, APK/build ID, pasos, resultado y defectos observados.
+Precondiciones: Quest 2 en Developer Mode, seguimiento de manos habilitado en el sistema, cable USB de datos, autorización de depuración aceptada en el visor y ADB mostrando `device`. En esta sesión ADB no accedió a sockets/USB desde sandbox.
 
-Hasta completar las pruebas en headset, el funcionamiento en Quest 2 está pendiente y no se declara validado.
+1. Ejecutar `adb devices -l`; estado esperado `device`.
+2. Instalar `adb install -r <ruta-apk>` y abrir app. Confirmar entrada VR inmersiva y que la vista sigue movimiento suave de cabeza.
+3. Sin mandos activos, mostrar ambas manos y verificar tracking/visual izquierdo y derecho.
+4. Acercar índice al botón Start; verificar hover/feedback, pulsación por poke y cambio de estado. Repetir con ambas manos.
+5. Ocultar una mano brevemente y recuperarla; verificar recuperación y ausencia de entradas repetidas.
+6. Repetir con iluminación habitual y postura cómoda. Registrar versión Horizon OS y resultados.
+
+M2 no se cierra hasta que se confirme selección hands-only de Start en Quest 2 real.
+
+## Diagnóstico de artefactos Scene View
+
+- Reporte del usuario: artefactos visuales en Scene View; no se recibió captura ni pasos reproducibles. El Editor.log identifica Mesa Intel Graphics (ADL GT2), OpenGL 4.6.
+- Comparar Scene View y Game View, inspeccionar Console/Editor.log por errores de shader/importación y revisar si persiste al abrir otra escena.
+- No se han cambiado controladores, variables de sesión gráfica ni ajustes del host. No atribuir la causa sin captura y reproducción.

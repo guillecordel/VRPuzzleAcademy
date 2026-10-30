@@ -2,35 +2,35 @@
 
 Última revisión: 2026-10-30
 
-## Hito actual: M1 — proyecto Unity y escena XR inicial
+## Hito actual: M2 — configuración de seguimiento de manos
 
 | Comprobación | Resultado | Estado |
 | --- | --- | --- |
-| Sistema operativo | CachyOS Linux (base Arch), kernel 7.3.0-4-cachyos | Verificado |
-| Arquitectura | x86_64 | Verificado |
-| GPU | Intel UHD Graphics Alder Lake-P (i915) y NVIDIA GeForce RTX 4050 Laptop (módulo `nvidia`) | Verificado con `lspci` |
-| Unity Hub / Editor | Hub 3.21.0; Editor 6000.3.27f2 localizado en `~/Unity/Hub/Editor` | Verificado |
-| Proyecto | `VRPuzzleAcademy/`, Universal 3D (URP), versión fijada 6000.3.27f2 | Verificado; integrado en repo raíz |
-| Android Build Support | Directorio `AndroidPlayer` presente en instalación del Editor | Verificado por archivos; falta verificar el build dentro de Editor |
-| Android SDK | Incluye plataformas Android 34, 35, 36 y Build Tools 36.0.0 | Verificado por archivos |
-| Android NDK | r27c, revisión 27.2.12479018 | Verificado por `source.properties` |
-| OpenJDK | Temurin 17.0.18 incluido con AndroidPlayer | Verificado por `java -version` |
-| ADB | `android-tools` 37.0.0.p1 instalado | Verificado; daemon no inicia en el sandbox por restricción de sockets y `/dev/bus/usb` ausente |
-| Espacio libre | 46 GiB en el volumen del proyecto | Verificado |
-| Unity XR packages | No estaban presentes en `Library/PackageCache` al inspeccionar | Pendiente de resolución UPM |
-| Licencia Unity | Batch no pudo conectar con Unity Licensing Client; el proyecto está abierto en otra instancia | Pendiente de comprobación interactiva |
-| Quest 2 / modo desarrollador | ADB no pudo enumerar dispositivos desde este entorno | Pendiente de conexión y prueba fuera del sandbox |
+| Host / Unity | CachyOS x86_64; Unity Editor 6000.3.27f2 | Verificado en el entorno y `ProjectVersion.txt` |
+| Módulos Android | AndroidPlayer instalado; SDK platforms 34–36, Build Tools 36.0.0, NDK r27c `27.2.12479018`, OpenJDK 17.0.18 | Verificado por archivos/versiones; falta confirmar compilación APK en Editor |
+| Paquetes XR | XR Management 4.5.4, OpenXR 1.15.1, XRI 3.3.2, XR Hands 1.6.3 resueltos en `Library/PackageCache` | Verificado; Meta XR SDK no está instalado |
+| MainScene | Existe y está en la lista global de escenas habilitadas; SampleScene aún precede a MainScene | Verificado en YAML; comando de configuración la colocará primera |
+| XR Origin real previo | El objeto llamado XR Origin solo tenía Transform | Inspección de serialización de escena |
+| Cámara / cabeza previa | Cámara, AudioListener; sin `XROrigin` ni `TrackedPoseDriver` | Inspección de serialización de escena |
+| Interactores de manos previos | No había manos, eventos de seguimiento ni interactores | Inspección de serialización de escena |
+| UI previa | Un EventSystem con `InputSystemUIInputModule`, un Canvas World Space con `GraphicRaycaster` y un botón Start | Inspección de serialización de escena; el raycaster estándar no recibe poke XRI |
+| Configuración OpenXR previa | Existe `OpenXRLoader.asset` y el perfil OpenXR, pero no hay `XRGeneralSettingsPerBuildTarget` Android registrado; Meta Quest y Hand Tracking estaban desactivados | Inspección de assets; no habilitado para APK todavía |
+| Setup preparado | Script de Editor idempotente importa samples XRI oficiales, asigna loader/features Android, añade rig, configura raycaster y valida | Código creado; requiere ejecutar menú Unity y compilar allí |
+| GPU del Editor | Unity reportó Mesa Intel Graphics (ADL GT2), OpenGL 4.6 y fallback de threading no soportado por OpenGL; sin errores de shader en líneas consultadas | Log local; falta captura/reproducción; causa no determinada |
+| ADB / Quest | ADB 37.0.0.p1 está instalado; el sandbox no permite iniciar daemon/acceder a USB | Pendiente fuera del sandbox |
+| Prueba física | No se ha instalado ni ejecutado APK en Quest 2 | Pendiente; no se afirma que manos ni UI funcionen en hardware |
 
-### Resultado de los gates
+## Gates
 
-M0 está superado en disponibilidad de editor y toolchain Android: Unity 6000.3.27f2, Android SDK/NDK r27c, OpenJDK 17 y ADB están presentes. La comprobación de dispositivo USB queda pendiente. M1 está en curso: el proyecto URP y sus assets están en el repositorio, se fijaron paquetes XR de Unity en `Packages/manifest.json` y se añadió un generador de escena inicial; el Editor debe resolver UPM y ejecutar el generador. El batch no se pudo completar porque el proyecto ya estaba abierto y la sesión de sandbox no puede conectar a Unity Licensing Client.
+- **M0:** Unity y toolchain Android encontrados. ADB/USB físico continúa condicionado por el sandbox.
+- **M1:** proyecto URP y escena inicial presentes. El build Android aún no se ha validado.
+- **M2:** dependencias Unity compatibles resueltas y automatización preparada. Falta importar samples desde Editor, aplicar setup, revisar warnings y ejecutar aceptación física manos-only.
 
-### Próximos pasos
+## Próximos pasos
 
-1. Dejar que el Editor activo resuelva paquetes XR desde UPM y comprobar ausencia de errores de compilación.
-2. En `VR Puzzle Academy > Build first VR scene`, generar `MainScene`; instalar TMP Essentials si se solicita.
-3. Completar XR Origin, Input System UI Module, OpenXR Android loader y feature group Meta Quest/hand tracking con los flujos oficiales del Editor/Meta Project Setup Tool.
-4. Conectar Quest 2 fuera del sandbox y comprobar `adb devices -l`; si aparece `unauthorized`, aprobar la solicitud en el visor.
-5. Configurar Android ARM64/IL2CPP y generar APK; realizar instalación y prueba manual en Quest.
-
-No se afirma compatibilidad funcional con Quest 2 hasta compilar, instalar y probar el APK en el dispositivo real.
+1. En Unity, ejecutar `VR Puzzle Academy > Hands > 1. Import official XRI hands samples`; esperar a que termine la importación/compilación.
+2. Ejecutar `VR Puzzle Academy > Hands > 2. Configure Quest 2 hand tracking`; resolver cualquier error y guardar los cambios de escena/proyecto.
+3. Ejecutar `VR Puzzle Academy > Hands > 3. Validate Quest 2 hand setup`; comprobar resultado sin errores/advertencias en Console.
+4. Inspeccionar Build Profiles Android, generar APK ARM64 y revisar manifest/permisos.
+5. Con Quest 2 conectado y autorizado, instalar y probar movimiento de cabeza, visuales de ambas manos y toque de Start con índice. ADB no es accesible desde el sandbox actual.
+6. Investigar los artefactos con una captura de Scene/Game View y renderer reportado; no cambiar drivers del host.
