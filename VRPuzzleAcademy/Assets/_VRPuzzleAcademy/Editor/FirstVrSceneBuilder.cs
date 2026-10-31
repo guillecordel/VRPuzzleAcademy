@@ -16,10 +16,21 @@ namespace VRPuzzleAcademy.Editor
     {
         private const string ScenePath = "Assets/_VRPuzzleAcademy/Scenes/MainScene.unity";
         private const string SceneDirectory = "Assets/_VRPuzzleAcademy/Scenes";
+        private const string RigPrefabPath = "Assets/Samples/XR Interaction Toolkit/3.3.2/Hands Interaction Demo/Prefabs/XR Origin Hands (XR Rig).prefab";
 
         [MenuItem("VR Puzzle Academy/Build first VR scene")]
         public static void BuildFirstVrScene()
         {
+            var rigPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RigPrefabPath);
+            if (rigPrefab == null)
+            {
+                EditorUtility.DisplayDialog(
+                    "Official XR hands rig required",
+                    "Import XRI 3.3.2 Starter Assets and Hands Interaction Demo, plus XR Hands 1.6.3 HandVisualizer. Wait for Unity to finish importing and compiling, then run this command again.",
+                    "OK");
+                return;
+            }
+
             if (TMP_Settings.defaultFontAsset == null)
             {
                 EditorUtility.DisplayDialog(
@@ -32,7 +43,7 @@ namespace VRPuzzleAcademy.Editor
             EnsureDirectory(SceneDirectory);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            CreateXrOrigin();
+            CreateXrOrigin(rigPrefab);
             CreateRoom();
             CreateWelcomePanel();
             CreateEventSystem();
@@ -43,20 +54,11 @@ namespace VRPuzzleAcademy.Editor
             Debug.Log($"Created initial VR scene at {ScenePath}. Configure OpenXR and hand tracking before device testing.");
         }
 
-        private static void CreateXrOrigin()
+        private static void CreateXrOrigin(GameObject rigPrefab)
         {
-            var origin = new GameObject("XR Origin (configure via XR Interaction Toolkit)");
-            origin.transform.position = new Vector3(0f, 0f, 0f);
-
-            var cameraObject = new GameObject("XR Camera");
-            cameraObject.tag = "MainCamera";
-            cameraObject.transform.SetParent(origin.transform, false);
-            cameraObject.transform.localPosition = new Vector3(0f, 1.6f, 0f);
-            cameraObject.AddComponent<Camera>().nearClipPlane = 0.05f;
-            cameraObject.AddComponent<AudioListener>();
-
-            // XR Origin and Tracked Pose Driver components are added through the
-            // XR Interaction Toolkit Starter Assets workflow after UPM resolves packages.
+            var origin = (GameObject)PrefabUtility.InstantiatePrefab(rigPrefab);
+            origin.name = "XR Origin Hands (XR Rig)";
+            origin.transform.position = Vector3.zero;
         }
 
         private static void CreateRoom()

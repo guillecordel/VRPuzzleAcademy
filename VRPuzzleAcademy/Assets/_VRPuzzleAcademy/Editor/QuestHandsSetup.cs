@@ -29,6 +29,8 @@ namespace VRPuzzleAcademy.Editor
         private const string ScenePath = "Assets/_VRPuzzleAcademy/Scenes/MainScene.unity";
         private const string XriPackage = "com.unity.xr.interaction.toolkit";
         private const string XriVersion = "3.3.2";
+        private const string HandsPackage = "com.unity.xr.hands";
+        private const string HandsVersion = "1.6.3";
         private const string RigPrefabPath = "Assets/Samples/XR Interaction Toolkit/3.3.2/Hands Interaction Demo/Prefabs/XR Origin Hands (XR Rig).prefab";
 
         [MenuItem("VR Puzzle Academy/Hands/1. Import official XRI hands samples")]
@@ -37,8 +39,9 @@ namespace VRPuzzleAcademy.Editor
             var samples = Sample.FindByPackage(XriPackage, XriVersion);
             ImportSample(samples, "Starter Assets");
             ImportSample(samples, "Hands Interaction Demo");
+            ImportSample(Sample.FindByPackage(HandsPackage, HandsVersion), "HandVisualizer");
             AssetDatabase.Refresh();
-            Debug.Log("XRI Starter Assets and Hands Interaction Demo imported (or already present). Run VR Puzzle Academy > Hands > 2. Configure Quest 2 hand tracking.");
+            Debug.Log("XRI Starter Assets, Hands Interaction Demo and XR Hands HandVisualizer imported (or already present). Wait for compilation, then run VR Puzzle Academy > Hands > 2. Configure Quest 2 hand tracking.");
         }
 
         [MenuItem("VR Puzzle Academy/Hands/2. Configure Quest 2 hand tracking")]
@@ -51,6 +54,13 @@ namespace VRPuzzleAcademy.Editor
             if (rigPrefab == null)
             {
                 EditorUtility.DisplayDialog("XRI hand sample missing", "Run Hands > 1. Import official XRI hands samples, wait for compilation, then retry.", "OK");
+                return;
+            }
+
+            if (AssetDatabase.GUIDToAssetPath("2e9813c68d7d6f44282ace8bd2d1fd46") is not string handVisualizerPath ||
+                !handVisualizerPath.EndsWith("HandVisualizer.cs", StringComparison.Ordinal))
+            {
+                EditorUtility.DisplayDialog("XR Hands HandVisualizer missing", "Import the official XR Hands 1.6.3 HandVisualizer sample and wait for compilation before configuring the rig.", "OK");
                 return;
             }
 
