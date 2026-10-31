@@ -39,3 +39,13 @@ M2 no se cierra hasta que se confirme selección hands-only de Start en Quest 2 
 - Reporte del usuario: artefactos visuales en Scene View; no se recibió captura ni pasos reproducibles. El Editor.log identifica Mesa Intel Graphics (ADL GT2), OpenGL 4.6.
 - Comparar Scene View y Game View, inspeccionar Console/Editor.log por errores de shader/importación y revisar si persiste al abrir otra escena.
 - No se han cambiado controladores, variables de sesión gráfica ni ajustes del host. No atribuir la causa sin captura y reproducción.
+
+## Reimportar dependencias del rig tras K-006 (intervención requerida en Unity)
+
+1. Asegúrate de que Unity está abierto en `VRPuzzleAcademy/` y espera a que termine cualquier importación activa.
+2. Ejecuta `VR Puzzle Academy > Hands > 1. Import official XRI hands samples`. El comando importa los samples oficiales `Starter Assets` y `Hands Interaction Demo` de XRI 3.3.2 y el sample `HandVisualizer` de XR Hands 1.6.3 mediante Package Manager.
+3. Espera a que Console termine la compilación. En Project confirma la ruta `Assets/Samples/XR Hands/1.6.3/HandVisualizer/Scripts/HandVisualizer.cs`; selecciona el script y comprueba que su GUID es `2e9813c68d7d6f44282ace8bd2d1fd46` en `.meta` (no lo edites).
+4. En el prefab `XR Origin Hands (XR Rig)` comprueba que desaparecieron los avisos Missing Nested Prefab y que `Hand Visualizer` muestra el componente asignado. No guardes cambios sobre el prefab oficial.
+5. Si Unity aún conserva errores de referencias aunque los assets estén visibles, selecciona `Assets/Samples/XR Interaction Toolkit/3.3.2/Hands Interaction Demo` y `Assets/Samples/XR Hands/1.6.3/HandVisualizer` y usa `Assets > Reimport` para esas carpetas, una por una; espera a que finalice cada importación.
+6. Comprueba Console: cero errores de Missing Script/Nested Prefab y cero errores de compilación. Guarda el resultado con captura o copia del Editor.log. Después ejecuta `Hands > 2. Configure Quest 2 hand tracking`, seguido de `Hands > 3. Validate Quest 2 hand setup`.
+7. La validación del Editor no cierra la aceptación M2: el APK debe probarse en Quest 2 real para movimiento de cabeza, visuales de ambas manos y poke de Start con índice.

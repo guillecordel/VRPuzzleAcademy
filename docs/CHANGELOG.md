@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 2026-10-31 — M2: reparación de dependencias de rig de manos
+
+- Confirmado que los cuatro visual prefabs y `.meta` de XRI 3.3.2 importados coinciden byte a byte con los oficiales del PackageCache; GUIDs serializados corresponden a esos `.meta`.
+- Identificado que el rig referencia el script `HandVisualizer` del sample independiente XR Hands 1.6.3, que estaba disponible en PackageCache pero no importado en `Assets/Samples`.
+- Actualizado el menú de importación para incluir XR Hands `HandVisualizer` y comprobar su GUID antes de cambiar escena/configuración.
+- Actualizado el generador para exigir e instanciar el prefab oficial `XR Origin Hands (XR Rig)` en vez de crear un XR Origin/cámara sin seguimiento.
+- Unity Editor log confirma errores de importación de los visuales y el script missing previos; hace falta importar/refrescar desde Unity y comprobar Console. No se guardaron ni modificaron prefabs oficiales. Seguimiento físico Quest 2 pendiente.
+- Compilado `Assembly-CSharp-Editor` con Roslyn incluido en Unity y response files actuales: exit code 0, sin errores/warnings. Auditoría estática confirmó hashes/metas/GUIDs de los cuatro visuales y referencia HandVisualizer/asmdef. Unity Editor no estaba activo, así que importación en Editor y Console quedan pendientes.
+
 ## 2026-10-30 — Corrección de compilación M2
 
 - Añadido el namespace `UnityEngine.XR.OpenXR.Features` que declara `OpenXRFeature`, usado por el helper de configuración.
