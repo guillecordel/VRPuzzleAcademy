@@ -19,6 +19,7 @@ using UnityEngine.XR.OpenXR;
 using UnityEngine.XR.OpenXR.Features;
 using UnityEngine.XR.OpenXR.Features.MetaQuestSupport;
 using UnityEngine.XR.Hands.OpenXR;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using Unity.XR.CoreUtils;
 
 namespace VRPuzzleAcademy.Editor
@@ -229,22 +230,38 @@ namespace VRPuzzleAcademy.Editor
                     errors.Add("XROrigin must reference the XR camera and audio listener.");
                 else if (camera.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>() == null)
                     errors.Add("XR camera has no Input System TrackedPoseDriver.");
-                var pokeInteractors = origins[0].GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Interactors.XRPokeInteractor>(true);
-                if (pokeInteractors.Length != 2)
-                    errors.Add($"Expected two hand XRPokeInteractors, found {pokeInteractors.Length}.");
+                if (camera != null && (!camera.enabled || !camera.gameObject.activeInHierarchy ||
+                    !camera.transform.IsChildOf(origins[0].transform) || !camera.CompareTag("MainCamera")))
+                    errors.Add("XROrigin camera must be an active MainCamera child of the XR Origin.");
+
+                var leftHandPokes = FindHandPokeInteractors(origins[0].transform, "Left Hand");
+                var rightHandPokes = FindHandPokeInteractors(origins[0].transform, "Right Hand");
+                if (leftHandPokes.Length != 1)
+                    errors.Add($"Expected exactly one XRPokeInteractor under Left Hand, found {leftHandPokes.Length}.");
+                if (rightHandPokes.Length != 1)
+                    errors.Add($"Expected exactly one XRPokeInteractor under Right Hand, found {rightHandPokes.Length}.");
                 var trackingEvents = origins[0].GetComponentsInChildren<UnityEngine.XR.Hands.XRHandTrackingEvents>(true);
                 if (trackingEvents.Length < 2)
                     errors.Add($"Expected left/right XRHandTrackingEvents, found {trackingEvents.Length}.");
             }
             var eventSystems = UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            if (eventSystems.Length != 1 || eventSystems[0].GetComponent<InputSystemUIInputModule>() == null)
-                errors.Add("MainScene must contain exactly one EventSystem with InputSystemUIInputModule.");
+            if (eventSystems.Length != 1 || !eventSystems[0].isActiveAndEnabled ||
+                eventSystems[0].GetComponent<InputSystemUIInputModule>() is not { isActiveAndEnabled: true })
+                errors.Add("MainScene must contain exactly one active EventSystem with an active InputSystemUIInputModule.");
             var managers = UnityEngine.Object.FindObjectsByType<UnityEngine.XR.Interaction.Toolkit.XRInteractionManager>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (managers.Length != 1)
                 errors.Add($"MainScene must contain exactly one XRInteractionManager, found {managers.Length}.");
-            foreach (var canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(item => item.renderMode == RenderMode.WorldSpace))
+            var worldSpaceCanvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(item => item.renderMode == RenderMode.WorldSpace).ToArray();
+            if (worldSpaceCanvases.Length == 0)
+                errors.Add("MainScene must contain a World Space Canvas for XR UI interaction.");
+            foreach (var canvas in worldSpaceCanvases)
+            {
                 if (canvas.GetComponent<TrackedDeviceGraphicRaycaster>() == null)
                     errors.Add($"World-space canvas '{canvas.name}' has no TrackedDeviceGraphicRaycaster.");
+                if (canvas.worldCamera == null || !canvas.worldCamera.enabled)
+                    errors.Add($"World-space canvas '{canvas.name}' must reference the active XR camera.");
+            }
             if (GameObject.Find("Start Button")?.GetComponent<Button>() == null)
                 errors.Add("Start Button or its Unity UI Button component is missing.");
             else if (GameObject.Find("Welcome Panel")?.GetComponent<Canvas>()?.worldCamera != origins.FirstOrDefault()?.Camera)
@@ -274,6 +291,33 @@ namespace VRPuzzleAcademy.Editor
                 throw new InvalidOperationException(string.Join("\n", errors));
             else
                 Debug.LogError("Quest 2 editor-side setup validation failed:\n- " + string.Join("\n- ", errors));
+        }
+
+        /// <summary>
+        /// Returns only poke interactors under the named tracked-hand branch.
+        /// Controller branches in the XRI rig may also contain poke interactors.
+        /// </summary>
+        internal static XRPokeInteractor[] FindHandPokeInteractors(Transform originRoot, string handRootName)
+        {
+            if (originRoot == null)
+                throw new ArgumentNullException(nameof(originRoot));
+            if (handRootName != "Left Hand" && handRootName != "Right Hand")
+                throw new ArgumentException("Expected a Left Hand or Right Hand branch name.", nameof(handRootName));
+
+            return originRoot.GetComponentsInChildren<XRPokeInteractor>(true)
+                .Where(interactor => IsUnderHandBranch(interactor.transform, originRoot, handRootName))
+                .ToArray();
+        }
+
+        private static bool IsUnderHandBranch(Transform target, Transform originRoot, string handRootName)
+        {
+            for (var current = target; current != null && current != originRoot; current = current.parent)
+            {
+                if (current.name == "Left Hand" || current.name == "Right Hand")
+                    return current.name == handRootName;
+            }
+
+            return false;
         }
     }
 }

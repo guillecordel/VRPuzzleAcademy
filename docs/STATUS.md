@@ -18,6 +18,7 @@
 | Setup preparado | Script importa XRI Starter Assets/Hands Interaction Demo y XR Hands 1.6.3 HandVisualizer; rig oficial contiene cámara/head pose, ambas manos, eventos y dos XRPokeInteractor | Código revisado y automatización corregida; falta importar/resolver samples en Editor, compilar allí y ejecutar setup |
 | Integridad de samples | Cuatro hand visual prefabs y metas están presentes; hashes idénticos a PackageCache XRI 3.3.2 y GUIDs coinciden | Verificado en archivos; Editor.log conserva errores de una importación previa y necesita reimport/refresh tras importar HandVisualizer |
 | Generador de escena | Antes creaba un XR Origin placeholder sin `XROrigin` ni seguimiento de cabeza | Corregido para instanciar prefab oficial de manos y detenerse si falta |
+| Validación de poke | El rig posee cuatro `XRPokeInteractor`: uno de mano y uno de control por lado | Validador ahora cuenta solo ramas Left/Right Hand; prueba Edit Mode añadida, falta ejecutarla en Test Runner |
 | GPU del Editor | Unity reportó Mesa Intel Graphics (ADL GT2), OpenGL 4.6 y fallback de threading no soportado por OpenGL; sin errores de shader en líneas consultadas | Log local; falta captura/reproducción; causa no determinada |
 | ADB / Quest | ADB 37.0.0.p1 está instalado; `adb devices -l` ejecutado fuera del sandbox devuelve lista vacía | No hay Quest conectado/detectado ahora; pendiente |
 | Prueba física | No se ha instalado ni ejecutado APK en Quest 2 | Pendiente; no se afirma que manos ni UI funcionen en hardware |
@@ -42,3 +43,5 @@
 - Roslyn de Unity `6000.3.27f2` compiló `Assembly-CSharp-Editor` con response files actuales: exit code 0, sin salida de errores/warnings.
 - Auditoría estática: cuatro prefabs visuales y `.meta` byte a byte iguales a XRI PackageCache; sus GUIDs están referenciados correctamente. `XR Origin Hands` conserva el GUID oficial de `HandVisualizer`; XRI sample asmdef incluye referencia `Unity.XR.Hands`.
 - No se ejecutó Unity Editor ni se modificó MainScene en este avance. La importación/re-resolución y Console quedan pendientes.
+- Corregido conteo del validador para distinguir manos de controladores; comprobaciones de cámara, UI XR y manager endurecidas. La prueba Edit Mode requiere ejecutar Unity Test Runner; no hay aceptación física Quest.
+- Validación adicional: compilación Roslyn de fuentes editor + prueba Edit Mode pasó con exit code 0 y referencias de Unity Test Runner. La ejecución NUnit dentro del Editor permanece pendiente.

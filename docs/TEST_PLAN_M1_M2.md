@@ -49,3 +49,10 @@ M2 no se cierra hasta que se confirme selección hands-only de Start en Quest 2 
 5. Si Unity aún conserva errores de referencias aunque los assets estén visibles, selecciona `Assets/Samples/XR Interaction Toolkit/3.3.2/Hands Interaction Demo` y `Assets/Samples/XR Hands/1.6.3/HandVisualizer` y usa `Assets > Reimport` para esas carpetas, una por una; espera a que finalice cada importación.
 6. Comprueba Console: cero errores de Missing Script/Nested Prefab y cero errores de compilación. Guarda el resultado con captura o copia del Editor.log. Después ejecuta `Hands > 2. Configure Quest 2 hand tracking`, seguido de `Hands > 3. Validate Quest 2 hand setup`.
 7. La validación del Editor no cierra la aceptación M2: el APK debe probarse en Quest 2 real para movimiento de cabeza, visuales de ambas manos y poke de Start con índice.
+
+## K-007 — Diferenciar poke de manos y de controladores
+
+1. En Unity abre `Window > General > Test Runner`, selecciona `EditMode` y ejecuta `VRPuzzleAcademy.Tests.QuestHandsSetupTests.HandPokeSelection_ExcludesControllerPokeInteractors`.
+2. Resultado esperado: un test pasado. El test dispone cuatro `XRPokeInteractor` (dos bajo las manos y dos bajo las ramas de controladores), confirma un único resultado por mano y que los cuatro componentes siguen existiendo.
+3. Abre `MainScene` y ejecuta `VR Puzzle Academy > Hands > 3. Validate Quest 2 hand setup`. Espera un mensaje de validación del setup del Editor sin excepción; debe informar que eso no valida tracking ni poke en hardware.
+4. No vuelvas a ejecutar el generador ni el menú `Configure`; este test/validador no requiere regenerar MainScene ni duplicar el XR Origin.

@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-10-31 — Corrección del conteo de poke interactors
+
+- Inspección del XR Origin Hands de XRI 3.3.2: dos `XRPokeInteractor` pertenecen a las ramas `Left Hand`/`Right Hand`; otros dos provienen de prefabs de interacción anidados bajo `Left Controller`/`Right Controller` del rig base.
+- El validador identifica por jerarquía y tipo los interactores de cada mano por separado, sin retirar interactores oficiales de controladores.
+- Añadida prueba Edit Mode que construye las cuatro ramas y verifica que el filtrado devuelve uno por mano y excluye ambos controladores.
+- Reforzada validación del único XROrigin, cámara activa, único manager y componentes EventSystem/Canvas para UI XR.
+- Pendiente ejecutar el Test Runner/menú del Editor y validar interacción física en Quest 2.
+
 ## 2026-10-31 — M2: reparación de dependencias de rig de manos
 
 - Confirmado que los cuatro visual prefabs y `.meta` de XRI 3.3.2 importados coinciden byte a byte con los oficiales del PackageCache; GUIDs serializados corresponden a esos `.meta`.
@@ -40,3 +48,4 @@
 - Inspeccionado CachyOS x86_64, almacenamiento, Java, GPUs y herramientas Unity/Android.
 - Documentados estado inicial, setup del host, pila técnica e incidencias.
 - No se instalaron paquetes ni modificaron controladores/configuración del sistema.
+- Compilación estática de `QuestHandsSetup.cs` y `QuestHandsSetupTests.cs` con Roslyn de Unity `6000.3.27f2` y referencias actuales: exit code 0; la ejecución NUnit requiere Test Runner en Unity y no se ha simulado.

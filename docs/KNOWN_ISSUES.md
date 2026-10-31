@@ -57,3 +57,14 @@
 - Estado: automatización corregida para importar ambos samples y prevenir la generación de un rig placeholder. Reimportación/resolución final pendiente del Editor.
 - Resolución/preparación: `Import official XRI hands samples` importa también XR Hands 1.6.3 `HandVisualizer`; configuración comprueba el GUID del script antes de mutar escena/settings. `Build first VR scene` exige e instancia el prefab XR Origin Hands para incluir tracking de cabeza/manos y poke, en vez de crear una cámara sin tracking. No se editaron prefabs oficiales ni se cambiaron GUIDs.
 - Intervención: ejecutar el menú de importación actualizado, esperar recompilación y confirmar cero errores; después configurar y validar el rig. Pasos en `docs/TEST_PLAN_M1_M2.md`.
+
+## K-007 — Validador contaba interactores poke de controladores junto con manos
+
+- Fecha: 2026-10-31
+- Fase: M2
+- Reproducción: ejecutar `VR Puzzle Academy > Hands > 3. Validate Quest 2 hand setup` tras configurar el prefab oficial da `Expected two hand XRPokeInteractors, found 4`.
+- Severidad: Bloquea la validación del setup aunque el rig preserve sus interactores.
+- Causa: el rig base de XRI contiene poke interactors de fallback bajo `Left Controller` y `Right Controller`; el prefab Hands Demo añade un poke bajo cada rama `Left Hand` y `Right Hand`. El validador contaba todos los `XRPokeInteractor` del XR Origin.
+- Estado: corregido en código y con prueba Edit Mode añadida; ejecución del Test Runner y validador del Editor pendientes.
+- Resolución: conteo por tipo y rama de jerarquía exacta de cada mano. Se reforzó la validación de cámara activa dentro del único XR Origin, EventSystem/input module activos, canvas World Space y `TrackedDeviceGraphicRaycaster`; el manager debe ser único. No se eliminaron interactores ni se alteraron prefab/escena.
+- Aceptación en hardware: sigue pendiente prueba de seguimiento y poke en Quest 2 real.
