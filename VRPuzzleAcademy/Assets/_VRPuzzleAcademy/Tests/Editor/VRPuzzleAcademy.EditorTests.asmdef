@@ -1,7 +1,7 @@
 {
     "name": "VRPuzzleAcademy.EditorTests",
     "rootNamespace": "VRPuzzleAcademy.Tests",
-    "references": [],
+    "references": ["VRPuzzleAcademy.Quiz", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.XR.Interaction.Toolkit"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
