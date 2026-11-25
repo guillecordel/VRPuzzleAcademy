@@ -1,7 +1,12 @@
 using NUnit.Framework;
+using System.Reflection;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VRPuzzleAcademy.Puzzle;
+using VRPuzzleAcademy.Quiz;
 
 namespace VRPuzzleAcademy.Tests
 {
@@ -142,6 +147,71 @@ namespace VRPuzzleAcademy.Tests
             Assert.AreEqual(PuzzleCheckResult.IncorrectRotation, PuzzleValidator.Check(definition, board));
             board.Remove("lion-0");
             Assert.AreEqual(PuzzleCheckResult.Incomplete, PuzzleValidator.Check(definition, board));
+        }
+
+        [Test]
+        public void PuzzleButtons_ReceivePointerClick()
+        {
+            var eventSystem = new GameObject("EventSystem prueba", typeof(EventSystem));
+            var canvas = new GameObject("Canvas prueba", typeof(RectTransform), typeof(Canvas));
+            var panel = new GameObject("Puzzle UI", typeof(RectTransform), typeof(Image), typeof(PuzzleUIController));
+            try
+            {
+                panel.transform.SetParent(canvas.transform, false);
+                var ui = panel.GetComponent<PuzzleUIController>();
+                ui.Initialize("León", "Interfaces de Usuario");
+                var clicks = 0;
+                ui.CheckRequested += () => clicks++;
+                var data = new PointerEventData(eventSystem.GetComponent<EventSystem>())
+                    { button = PointerEventData.InputButton.Left };
+                ExecuteEvents.Execute(ui.CheckButton.gameObject, data, ExecuteEvents.pointerEnterHandler);
+                ExecuteEvents.Execute(ui.CheckButton.gameObject, data, ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(ui.CheckButton.gameObject, data, ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(ui.CheckButton.gameObject, data, ExecuteEvents.pointerClickHandler);
+                Assert.AreEqual(1, clicks);
+                Assert.IsTrue(ui.CheckButton.GetComponent<Image>().raycastTarget);
+                Assert.IsTrue(ui.RestartButton.GetComponent<Image>().raycastTarget);
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvas);
+                Object.DestroyImmediate(eventSystem);
+            }
+        }
+
+        [Test]
+        public void M3Completion_UnlocksExactlySixPuzzlePiecesAndCanRestart()
+        {
+            EditorSceneManager.OpenScene("Assets/_VRPuzzleAcademy/Scenes/MainScene.unity", OpenSceneMode.Single);
+            var canvas = GameObject.Find("Welcome Panel").GetComponent<Canvas>();
+            var controller = canvas.GetComponent<QuizGameController>();
+            typeof(QuizGameController).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(controller, null);
+            Assert.IsTrue(controller.StartQuiz());
+            var session = (QuizSession)typeof(QuizGameController)
+                .GetField("session", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(controller);
+            for (var i = 0; i < 5; i++)
+            {
+                Assert.AreEqual(AnswerResult.Correct, session.Submit(session.CurrentQuestion.correctIndex));
+                Assert.IsTrue(session.Advance());
+            }
+            Assert.IsFalse(controller.CanEnterPuzzle);
+            typeof(QuizGameController).GetMethod("SubmitAnswer", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(controller, new object[] { session.CurrentQuestion.correctIndex });
+            Assert.AreEqual(GamePhase.Puzzle, controller.Phase);
+            Assert.AreEqual(6, session.PieceCount);
+            Assert.IsTrue(controller.CanEnterPuzzle);
+            Assert.IsTrue(canvas.transform.Find("Quiz Panel").GetComponent<QuizView>().PuzzleButton.interactable);
+            Assert.IsTrue(controller.EnterPuzzle());
+            Assert.IsFalse(controller.EnterPuzzle());
+            var stage = GameObject.Find("Puzzle Stage").GetComponent<PuzzleManager>();
+            Assert.AreEqual(6, stage.Pieces.Length);
+            Assert.AreEqual(6, stage.Definition.pieces.Length);
+            Assert.AreEqual(PuzzleCheckResult.Incomplete, stage.Check());
+            controller.RestartGame();
+            Assert.AreEqual(GamePhase.Welcome, controller.Phase);
+            Assert.AreEqual(0, session.PieceCount);
+            Assert.IsFalse(controller.CanEnterPuzzle);
         }
     }
 }

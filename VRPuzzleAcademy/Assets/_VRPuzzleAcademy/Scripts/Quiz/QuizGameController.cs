@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VRPuzzleAcademy.Puzzle;
 
 namespace VRPuzzleAcademy.Quiz
 {
@@ -13,6 +14,7 @@ namespace VRPuzzleAcademy.Quiz
     {
         [SerializeField] private string questionBankResourcePath = "QuestionBanks/interfaces_usuario";
         [SerializeField] private TMP_Text welcomeStatus;
+        [SerializeField] private string puzzleResourcePath = "Puzzles/lion";
 
         private QuizBank bank;
         private readonly List<QuizBank> availableBanks = new List<QuizBank>();
@@ -24,8 +26,10 @@ namespace VRPuzzleAcademy.Quiz
         private QuizView view;
         private GameObject[] welcomeItems;
         private Coroutine advanceCoroutine;
+        private PuzzleManager puzzle;
 
         public GamePhase Phase { get; private set; } = GamePhase.Welcome;
+        public bool CanEnterPuzzle => session != null && session.IsComplete && session.PieceCount == 6;
 
         private void Awake()
         {
@@ -70,6 +74,7 @@ namespace VRPuzzleAcademy.Quiz
             view.Initialize();
             view.AnswerSelected += SubmitAnswer;
             view.RestartRequested += RestartQuiz;
+            view.PuzzleRequested += () => EnterPuzzle();
             panel.SetActive(false);
         }
 
@@ -163,6 +168,58 @@ namespace VRPuzzleAcademy.Quiz
             view.EnableAnswers();
             view.ShowQuestion(session);
             Debug.Log("[QUIZ] Partida reiniciada.", this);
+        }
+
+        public bool EnterPuzzle()
+        {
+            if (Phase != GamePhase.Puzzle || !CanEnterPuzzle || puzzle != null)
+                return false;
+            var stage = new GameObject("Puzzle Stage", typeof(PuzzleManager));
+            puzzle = stage.GetComponent<PuzzleManager>();
+            puzzle.PuzzleResourcePath = puzzleResourcePath;
+            if (!puzzle.Initialize(GetComponent<Canvas>(), session.PieceCount, session.Subject,
+                RestartGame, OnPuzzleSolved, out var error))
+            {
+                DestroyPuzzleObject(stage);
+                puzzle = null;
+                view.ShowPuzzleError(error);
+                Debug.LogError($"[PUZZLE] {error}", this);
+                return false;
+            }
+            view.gameObject.SetActive(false);
+            return true;
+        }
+
+        public void RestartGame()
+        {
+            if (session == null) return;
+            if (advanceCoroutine != null)
+            {
+                StopCoroutine(advanceCoroutine);
+                advanceCoroutine = null;
+            }
+            if (puzzle != null)
+            {
+                DestroyPuzzleObject(puzzle.gameObject);
+                puzzle = null;
+            }
+            session.Reset();
+            Phase = GamePhase.Welcome;
+            view.gameObject.SetActive(false);
+            foreach (var item in welcomeItems) item.SetActive(true);
+            Debug.Log("[QUIZ] Partida reiniciada desde bienvenida.", this);
+        }
+
+        private void OnPuzzleSolved()
+        {
+            Phase = GamePhase.Victory;
+            Debug.Log("[PUZZLE] Puzzle Resuelto.", this);
+        }
+
+        private static void DestroyPuzzleObject(GameObject gameObject)
+        {
+            if (Application.isPlaying) Destroy(gameObject);
+            else DestroyImmediate(gameObject);
         }
 
         private void SubmitAnswer(int answerIndex)

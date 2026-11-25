@@ -292,6 +292,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRPuzzleAcademy.Quiz::VRPuzzleAcademy.Quiz.QuizGameController
   questionBankResourcePath: QuestionBanks/interfaces_usuario
   welcomeStatus: {fileID: 193374526}
+  puzzleResourcePath: Puzzles/lion
 --- !u!114 &364352921
 MonoBehaviour:
   m_ObjectHideFlags: 0

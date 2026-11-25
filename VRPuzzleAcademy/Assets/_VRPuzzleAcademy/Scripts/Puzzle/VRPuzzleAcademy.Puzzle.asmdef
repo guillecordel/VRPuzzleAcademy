@@ -1,6 +1,6 @@
 {
   "name": "VRPuzzleAcademy.Puzzle",
   "rootNamespace": "VRPuzzleAcademy.Puzzle",
-  "references": ["Unity.XR.Interaction.Toolkit"],
+  "references": ["Unity.XR.Interaction.Toolkit", "UnityEngine.UI", "Unity.TextMeshPro"],
   "autoReferenced": true
 }

@@ -32,3 +32,13 @@ Cada etapa requiere compilación y pruebas antes de pasar a la siguiente.
   prueba puzzle incompleto, posición/cara/giro incorrectos y correcto.
   Unity ejecutó 19/19 EditMode (`/tmp/vrpa-m4-stage4-tests.xml`).
 - La estabilidad física del snap y agarre tras recolocar requieren Quest 2.
+
+## M4.5 — Integración con M3
+
+- Tras el sexto acierto aparece Entrar al puzzle. Solo con 6/6 recompensas
+  se crea una instancia de Puzzle Stage con seis cubos y una mesa 3×2.
+- El botón Comprobar emite el resultado sin descontar vidas; Reiniciar vuelve
+  a bienvenida, restablece recompensas y elimina la etapa de puzzle.
+- EditMode en copia aislada: 21 Passed / 0 Failed
+  (`/tmp/vrpa-m4-stage5-tests.xml`). Incluye transición, seis piezas,
+  prevención de segunda entrada y eventos Pointer de Comprobar.

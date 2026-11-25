@@ -67,13 +67,13 @@ namespace VRPuzzleAcademy.Puzzle
                 bestSlot = i;
             }
             if (bestSlot < 0) return false;
-            var pose = CubeOrientation.Nearest(piece.transform.rotation);
+            var pose = CubeOrientation.Nearest(Quaternion.Inverse(transform.rotation) * piece.transform.rotation);
             if (!state.TryPlace(piece.PieceId, bestSlot, pose)) return false;
             var body = piece.GetComponent<Rigidbody>();
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             body.isKinematic = true;
-            piece.transform.SetPositionAndRotation(SlotPosition(bestSlot), CubeOrientation.Rotation(pose));
+            piece.transform.SetPositionAndRotation(SlotPosition(bestSlot), transform.rotation * CubeOrientation.Rotation(pose));
             UpdateMarker(bestSlot);
             Debug.Log($"[PUZZLE] {piece.PieceId} colocada en casilla {bestSlot}, cara {pose.Face}, giro {pose.Turn}.", this);
             return true;

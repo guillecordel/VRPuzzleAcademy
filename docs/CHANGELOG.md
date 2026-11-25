@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 2026-11-25 — M4.5: transición del cuestionario al puzzle
+
+- El estado 6/6 ofrece Entrar al puzzle; el acceso exige seis recompensas y
+  crea una sola etapa con mesa, seis cubos y panel de Comprobar/Reiniciar.
+- La UI usa el Canvas XR existente y conserva la cámara, EventSystem y rig.
+  Comprobar no consume vidas; una solución correcta marca Victory provisional.
+- Añadida prueba de integración M3→M4 y de eventos UI. Unity 6.3 compiló y
+  ejecutó 21/21 pruebas EditMode en copia aislada.
+
 ## 2026-11-25 — M4.3/M4.4: tablero y validación
 
 - Añadido tablero horizontal 3×2 con mesa, seis casillas, colores de estado,

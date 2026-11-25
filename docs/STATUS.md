@@ -18,6 +18,9 @@
 - M4.3/M4.4: tablero 3×2 con snap discreto y validador por ID, cara y giro;
   18/18 y 19/19 EditMode respectivamente en copia aislada. Falta integración
   con M3, APK y prueba de manipulación física.
+- M4.5: la pantalla 6/6 ofrece Entrar al puzzle y crea una única mesa con
+  seis cubos. Comprobar muestra Puzzle Resuelto/Incorrecto; Reiniciar vuelve a
+  bienvenida. Unity compiló y ejecutó 21/21 EditMode en copia aislada.
 
 ## M3 en desarrollo (2026-11-25)
 

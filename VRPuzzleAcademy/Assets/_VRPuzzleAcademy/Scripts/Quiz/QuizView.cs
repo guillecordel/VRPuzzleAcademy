@@ -15,11 +15,14 @@ namespace VRPuzzleAcademy.Quiz
         private readonly Button[] answerButtons = new Button[4];
         private readonly TMP_Text[] answerLabels = new TMP_Text[4];
         private readonly QuizAnswerPointerFeedback[] pointerFeedback = new QuizAnswerPointerFeedback[4];
+        private Button puzzleButton;
         private bool initialized;
 
         public event Action<int> AnswerSelected;
         public event Action RestartRequested;
+        public event Action PuzzleRequested;
         public Button[] AnswerButtons => answerButtons;
+        public Button PuzzleButton => puzzleButton;
 
         public void Initialize()
         {
@@ -53,6 +56,11 @@ namespace VRPuzzleAcademy.Quiz
             var restart = CreateButton("Reiniciar", new Vector2(357f, 223f), new Vector2(110f, 56f));
             CreateText("Texto", Vector2.zero, new Vector2(105f, 52f), 19f, restart.transform).text = "Reiniciar";
             restart.onClick.AddListener(() => RestartRequested?.Invoke());
+            puzzleButton = CreateButton("Entrar al puzzle", new Vector2(0f, -75f), new Vector2(470f, 100f));
+            CreateText("Texto", Vector2.zero, new Vector2(450f, 90f), 30f, puzzleButton.transform)
+                .text = "Entrar al puzzle";
+            puzzleButton.onClick.AddListener(() => PuzzleRequested?.Invoke());
+            puzzleButton.gameObject.SetActive(false);
         }
 
         public void ShowQuestion(QuizSession session)
@@ -83,14 +91,18 @@ namespace VRPuzzleAcademy.Quiz
         {
             progressLabel.text = "Cuestionario completado";
             promptLabel.text = "¡Has conseguido todas las piezas!";
-            feedbackLabel.text = "Acceso al puzzle preparado. El rompecabezas llegará en M4.";
+            feedbackLabel.text = "Pulsa Entrar al puzzle para usar las seis piezas.";
             piecesLabel.text = "Piezas: 6/6";
             foreach (var button in answerButtons) button.gameObject.SetActive(false);
+            puzzleButton.gameObject.SetActive(true);
         }
+
+        public void ShowPuzzleError(string error) => feedbackLabel.text = $"Error del puzzle: {error}";
 
         public void EnableAnswers()
         {
             foreach (var button in answerButtons) button.gameObject.SetActive(true);
+            puzzleButton.gameObject.SetActive(false);
         }
 
         private TMP_Text CreateText(string name, Vector2 position, Vector2 size, float fontSize, Transform parent = null)
