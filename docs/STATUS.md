@@ -1,15 +1,31 @@
 # Estado del proyecto
 
-Última revisión: 2026-10-31
+## Hito M2 validado físicamente (2026-11-25)
 
-## Hito actual: M2 — configuración de seguimiento de manos
+El usuario confirma que el APK v0.2 arranca en Meta Quest 2, muestra MainScene,
+sigue ambas manos y permite pulsar Comenzar tanto con mandos como con el dedo
+índice. La validación XR y las pruebas EditMode previas se superaron. M2 queda
+aceptado físicamente; el trabajo actual pasa a M3. Los diagnósticos históricos
+de M2 que aparecen más abajo describen el estado anterior a esta aceptación.
+
+Última revisión: 2026-11-01
+
+## Diagnóstico vigente del validador (2026-11-01)
+
+Los controladores del prefab oficial usan `NearFarInteractor`, no `XRRayInteractor`; son tipos distintos en XRI 3.3.2. El validador inspecciona ahora el tipo real y sus `XRInputButtonReader`/`XRInputValueReader`, sigue el lector ObjectReference de UI Press y emite `[QuestHandsSetup][UI-DIAG]` con ruta y condiciones. `Interaction Manager: None` es válido si hay un único manager en escena: XRI lo descubre en Awake/OnEnable. No se modificaron escena ni prefabs en esta revisión. Roslyn compiló ambos ensamblados con exit code 0; Validate y Test Runner del Editor siguen pendientes. No se generó APK.
+
+## Estado actual tras la inspección XR UI
+
+MainScene serializa un solo `XRInteractionManager`. El validador inspecciona `NearFarInteractor`; el prefab oficial Hands Demo aplica a su UI Press reader el modo `ObjectReference` hacia `ReleaseThresholdButtonReader`, que referencia las acciones correctas. El Canvas, módulo UI y callback se conservaron. Roslyn compiló los ensamblados; no se ejecutó Unity en segundo proceso ni el Test Runner. Validación desde menú y prueba física Quest 2 pendientes; APK v0.2 no generado.
+
+## Hito actual: M2 — corregir UI XR y validar interacción en Quest 2
 
 | Comprobación | Resultado | Estado |
 | --- | --- | --- |
 | Host / Unity | CachyOS x86_64; Unity Editor 6000.3.27f2 | Verificado en el entorno y `ProjectVersion.txt` |
 | Módulos Android | AndroidPlayer instalado; SDK platforms 34–36, Build Tools 36.0.0, NDK r27c `27.2.12479018`, OpenJDK 17.0.18 | Verificado por archivos/versiones; falta confirmar compilación APK en Editor |
 | Paquetes XR | XR Management 4.5.4, OpenXR 1.15.1, XRI 3.3.2, XR Hands 1.6.3 resueltos en `Library/PackageCache` | Verificado; Meta XR SDK no está instalado |
-| MainScene | Existe y está en la lista global de escenas habilitadas; SampleScene aún precede a MainScene | Verificado en YAML; comando de configuración la colocará primera |
+| MainScene | Contiene XR Origin Hands, panel UI, EventSystem y exactamente un XRInteractionManager; está habilitada | Inspección del YAML actual; falta validar dentro del Editor abierto |
 | XR Origin real previo | El objeto llamado XR Origin solo tenía Transform | Inspección de serialización de escena |
 | Cámara / cabeza previa | Cámara, AudioListener; sin `XROrigin` ni `TrackedPoseDriver` | Inspección de serialización de escena |
 | Interactores de manos previos | No había manos, eventos de seguimiento ni interactores | Inspección de serialización de escena |
@@ -21,7 +37,11 @@
 | Validación de poke | El rig posee cuatro `XRPokeInteractor`: uno de mano y uno de control por lado | Validador ahora cuenta solo ramas Left/Right Hand; prueba Edit Mode añadida, falta ejecutarla en Test Runner |
 | GPU del Editor | Unity reportó Mesa Intel Graphics (ADL GT2), OpenGL 4.6 y fallback de threading no soportado por OpenGL; sin errores de shader en líneas consultadas | Log local; falta captura/reproducción; causa no determinada |
 | ADB / Quest | ADB 37.0.0.p1 está instalado; `adb devices -l` ejecutado fuera del sandbox devuelve lista vacía | No hay Quest conectado/detectado ahora; pendiente |
-| Prueba física | No se ha instalado ni ejecutado APK en Quest 2 | Pendiente; no se afirma que manos ni UI funcionen en hardware |
+| Prueba física | El usuario probó v0.1 en Quest 2: arranque, MainScene, tracking de ambas manos y rays confirmados; Start no responde | Resultado v0.1 confirmado; validar nuevo setup y volver a probar antes de cerrar K-008 |
+| Primer APK en Quest 2 | El usuario confirma que arranca, muestra MainScene, ambas manos siguen y los rayos de mandos aparecen; Start no responde al toque ni al rayo | Observación física reportada el 2026-11-01; interacción fallida |
+| Diagnóstico UI serializado actual | Canvas World Space y cámara XR; el raycaster era el estándar. EventSystem con XRUIInputModule pero referencias de acción nulas. Controller rays usan InputActionReference de XRI. Start tiene un callback Activate Runtime Only | Inspección YAML y prefabs oficiales XRI 3.3.2 |
+| Corrección UI preparada | TrackedDeviceGraphicRaycaster, acciones persistentes del módulo, validador de rays por mapa lateral y pruebas de configuración/OnClick | Cambios serializados y compilados externamente; falta validar y correr Edit Mode en Unity |
+| Nuevo APK | No generado | Pendiente; conservar ARM64/IL2CPP y package name com.vrpuzzleacademy.game |
 
 ## Gates
 
@@ -37,6 +57,33 @@
 4. Inspeccionar Build Profiles Android, generar APK ARM64 y revisar manifest/permisos.
 5. Con Quest 2 conectado y autorizado, instalar y probar movimiento de cabeza, visuales de ambas manos y toque de Start con índice. ADB no es accesible desde el sandbox actual.
 6. Investigar los artefactos con una captura de Scene/Game View y renderer reportado; no cambiar drivers del host.
+
+## Resultado de primer APK y avance UI (2026-11-01)
+
+- El usuario confirmó físicamente en Quest 2: app arranca, MainScene se muestra, ambas manos siguen y rayos de mandos aparecen; `Comenzar` no responde por poke ni rayo.
+- La revisión de MainScene encontró un `GraphicRaycaster` normal, campos Point/Click/Submit/Cancel vacíos en XRUIInputModule y OnClick conectado una vez a `WelcomeButton.Activate()` Runtime Only según la escena/confirmación vigente.
+- Los dos controller XRRayInteractor de los prefabs oficiales ya usaban `InputActionReference` UI Press/UI Press Value desde su mapa izquierdo/derecho; el validador confundía esto con los `ReleaseThresholdButtonReader` de las manos.
+- Se corrigió el raycaster del Canvas, se asignaron referencias persistentes del preset XRI al XRUIInputModule y se actualizó setup/validador y pruebas. No se tocaron prefabs oficiales ni versiones de paquetes.
+- Roslyn compiló los assemblies Editor y EditorTests en `/tmp`. Test Runner Unity bloqueado por guard que detecta otra instancia abierta; no se tocaron locks. APK v0.2 no generado y aceptación física pendiente.
+- Próximo paso en la instancia Unity abierta: dejar terminar compilación, ejecutar `Hands > 2. Configure Quest 2 hand tracking`, luego `Hands > 3. Validate Quest 2 hand setup` y tests Edit Mode. No se declara resuelto antes de validación y prueba física Quest 2.
+
+## Validación UI de controladores (2026-11-01)
+
+- El usuario confirma que Unity 6.3 sale de Safe Mode y compila, que `WelcomeButton.Activate()` está conectado como Runtime Only y que las manos/rayos se ven en Quest 2.
+- La validación anterior daba un falso negativo: los rays de mando usan `InputSourceMode.InputActionReference` con las acciones del mapa lateral; los `ReleaseThresholdButtonReader` `ObjectReference` son interactors adicionales de las manos.
+- MainScene ahora serializa las referencias oficiales `XRI UI/Point`, `Click`, `Submit` y `Cancel`. El setup conserva/configura las referencias directas de mando y el validador comprueba las acciones del mapa izquierdo/derecho.
+- Compilación externa de ambos ensamblados: exit code 0. Test Runner y validación de Unity pendientes: el comando batch fue bloqueado al detectar otra instancia abierta con el proyecto; no se tocaron locks.
+- La aceptación de poke y rayo sigue pendiente en Quest 2. No generar APK v0.2 ni marcar resuelto antes de que pase Validate en Unity y se observe la interacción física.
+
+## Diagnóstico XR UI actualizado (2026-11-01)
+
+> Histórico: esta inspección anterior identificó el wrapper de UI Press, pero asumió que el componente controlador era `XRRayInteractor`. El contraste con el script/API del paquete 3.3.2 documentado arriba corrige esa suposición: el rig usa `NearFarInteractor`.
+
+- MainScene instancia los prefabs oficiales en `XR Origin Hands (XR Rig)/Camera Offset/Left Controller/Near-Far Interactor` y `.../Right Controller/Near-Far Interactor`. El Hands Demo sobrescribe en ambos el reader a `ObjectReference`, con componente lateral `ReleaseThresholdButtonReader`; sus valueInput references son las acciones UI Press/Value correctas del mismo asset y mapas izquierdo/derecho. El validador anterior solo aceptaba `InputActionReference` directa y daba un falso negativo.
+- MainScene no tenía ningún XRInteractionManager; los prefabs dejan la referencia vacía para que la escena proporcione el manager. El conteo 0 era real. Se añadió uno a la raíz serializada de MainScene usando el script GUID oficial de XRI 3.3.2 y una prueba EditMode que exige exactamente uno.
+- Corrección actual: el validador sigue el reader ObjectReference oficial, comprueba el tipo, los nombres y mapas de acciones y que las referencias sean subassets del asset XRI Starter Assets. No se reescribieron referencias de prefabs ni se tocó el seguimiento de manos.
+- Se conservan el Canvas World Space, cámara XR, TrackedDeviceGraphicRaycaster, XRUIInputModule con acciones XRI UI persistentes y único listener `WelcomeButton.Activate()` Runtime Only.
+- Pendiente ejecutar la compilación/importación en el Editor abierto, el menú Validate y las pruebas EditMode. No se abrió una segunda instancia, no se generó APK ni se declara resuelta la interacción física.
 
 ## Verificación de este avance (2026-10-31)
 

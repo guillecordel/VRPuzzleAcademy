@@ -1,5 +1,66 @@
 # Registro de cambios
 
+## 2026-11-25 — Aceptación física de M2
+
+- APK v0.2 probado por el usuario en Meta Quest 2: arranque, MainScene,
+  seguimiento de ambas manos y pulsación de Comenzar con mandos e índice.
+- Validación XR y pruebas EditMode previas superadas según el resultado comunicado.
+- M2 queda aceptado; APK v0.2 se conserva como referencia funcional.
+
+## 2026-11-01 — Corrección de la aserción de prefab anidado en EditMode
+
+- La prueba fallida comprobó que `GetCorrespondingObjectFromSource` devolvía el prefab exterior `XR Origin Hands (XR Rig)` en lugar de los prefabs anidados de cada NearFarInteractor.
+- Sustituida la consulta por `PrefabUtility.GetCorrespondingObjectFromSourceAtPath` indicando el path esperado de `Left_NearFarInteractor.prefab` o `Right_NearFarInteractor.prefab`; la aserción continúa exigiendo coincidencia estricta del asset para ambos lados.
+- Se mantienen las comprobaciones reales de tipo, UI Interaction, UI Press/UI Press Value, manager, Canvas y callback Start. Sin cambios en escena ni prefabs oficiales.
+- `Assembly-CSharp-Editor` y `VRPuzzleAcademy.EditorTests` compilaron con Roslyn/response files Unity (exit code 0). Repetir EditMode en Unity sigue pendiente; APK v0.2 no generado.
+
+## 2026-11-01 — Diagnóstico del componente real de UI en controladores
+
+- Comparación con el código del paquete instalado XRI 3.3.2: `NearFarInteractor` es un tipo independiente de `XRRayInteractor`, con `enableUIInteraction`, `uiPressInput` y `uiScrollInput` propios. Los Near-Far Interactors de ambas ramas usan ese tipo.
+- La selección de controlador del validador buscaba `XRRayInteractor`, por eso evaluaba el tipo equivocado. Se cambió únicamente la validación para buscar `NearFarInteractor`, seguir su UI Press ObjectReference hasta `ReleaseThresholdButtonReader.valueInput`, y validar las acciones laterales persistentes.
+- Añadido log temporal `[QuestHandsSetup][UI-DIAG]` con ruta completa, tipo, estado UI, lectores Press/Scroll, mapas/asset, resultado de cada condición y estado de Interaction Manager.
+- Interaction Manager en `None` se acepta si hay exactamente uno en la escena: `XRBaseInteractor` de XRI descubre uno existente durante Awake/OnEnable. Una referencia explícita a un manager distinto sigue reportándose.
+- Prueba de regresión fortalecida para exigir que MainScene contenga un NearFarInteractor de cada prefab oficial Left/Right y que sus lectores UI resuelvan las referencias esperadas. Sin cambios a MainScene, prefabs, Input Actions ni versiones.
+- Roslyn compiló `Assembly-CSharp-Editor` y `VRPuzzleAcademy.EditorTests` con response files del proyecto (exit code 0). Test Runner y Validate en el Editor siguen pendientes; no se generó APK v0.2.
+
+## 2026-11-01 — MainScene XR UI: diagnóstico previo, superado por el tipo NearFarInteractor
+
+- Diagnóstico serializado previo: se había identificado correctamente el `ObjectReference` de `ReleaseThresholdButtonReader`, pero se llamó erróneamente XRRayInteractor al componente de los controladores. La inspección posterior del código y prefab confirma que el tipo real es NearFarInteractor.
+- MainScene no contenía manager (los prefabs oficiales dejan `m_InteractionManager` nulo y esperan un manager de escena). En la iteración anterior se añadió exactamente un manager; el cambio actual acepta el autodescubrimiento que XRI documenta cuando el campo está None.
+- No se modificaron prefabs oficiales, Input Actions, versiones XR, manos, Canvas, EventSystem ni callback persistente de Start.
+- Sin cambios a MainScene ni prefabs en la iteración actual. Roslyn compila los ensamblados; Test Runner/Validate en la instancia Unity abierta y la prueba física Quest 2 siguen pendientes. No se generó APK.
+
+## 2026-11-02 — Corrección de CS0103 en validador XR
+
+- Sustituida la referencia fuera de alcance `rays` por la colección de controladores formada por `leftControllerRays.Concat(rightControllerRays)` para validar el `XRInteractionManager`.
+- Compilados `Assembly-CSharp-Editor` y `VRPuzzleAcademy.EditorTests` con Roslyn de Unity 6000.3.27f2 y sus response files; ambos terminaron con exit code 0, sin errores ni warnings. La ejecución de NUnit/Editor y salida de Safe Mode no se simularon.
+- Confirmado que el aviso de plugin desconocido reaparecía porque `VersionControlSettings.asset` se había vuelto a serializar con `m_Mode: Unity Version Control`; se restableció `Visible Meta Files`. Git, `.meta` y el paquete `com.unity.collab-proxy` permanecen intactos.
+- No se abrió otra instancia, no se borraron locks y no se generó APK. El Editor abierto debe confirmar compilación y salida de Safe Mode.
+
+## 2026-11-01 — Diagnóstico XR UI previo (superado por el hallazgo en prefab Hands Demo)
+
+- Diagnóstico de los rays reales bajo `Camera Offset/Left Controller/Near-Far Interactor` y `Right Controller/Near-Far Interactor`: ambos usan `InputActionReference` con `UI Press` y `UI Press Value` en el mapa lateral correcto. El validador exigía `ObjectReference` y confundía dichos rays con los `ReleaseThresholdButtonReader` de ramas de manos.
+- El Canvas de MainScene era World Space y tenía cámara XR, pero usaba el `GraphicRaycaster` estándar; se sustituyó por `TrackedDeviceGraphicRaycaster`.
+- Las acciones Point/Click/Submit/Cancel de XRUIInputModule estaban nulas; MainScene ahora referencia subassets persistentes iguales al preset XRI 3.3.2.
+- Validador y setup ahora preservan/configuran las InputActionReferences correctas y comprueban modo, lado y acción. Tests Edit Mode ampliados para Canvas, módulo, rays y callback Start.
+- Compilación Roslyn de Assembly-CSharp-Editor y VRPuzzleAcademy.EditorTests: exit code 0. Unity Test Runner batch bloqueado porque ya existe otra instancia con el proyecto; no se tocaron locks. Validación Editor y prueba física Quest 2 pendientes. No se declara resuelto ni se genera APK.
+
+## 2026-11-01 — Recuperación de compilación Safe Mode
+
+- Corregido el modo del persistent `Button.onClick`: `m_Mode` usa `PersistentListenerMode.Void` (listener sin parámetros), y `m_CallState` mantiene `UnityEventCallState.RuntimeOnly` (se invoca en ejecución).
+- Cambiado `ProjectSettings/VersionControlSettings.asset` de `Unity Version Control` a `Visible Meta Files`. Conserva los `.meta` y no altera Git ni la configuración XR.
+- No se abrió otra instancia Unity ni se generó APK. La compilación dentro del Editor queda pendiente de que el usuario confirme que Unity sale de Safe Mode.
+
+## 2026-11-01 — Diagnóstico y corrección de Start UI XR
+
+- Registrado resultado del primer APK en Meta Quest 2: arranque, MainScene, seguimiento de ambas manos y rayos de mando confirmados; Start no responde ni por poke ni por rayo.
+- Primera inspección de MainScene de aquella iteración: Canvas World Space, EventSystem UI incompatible y OnClick todavía sin persistir. La inspección posterior identificó además que el raycaster serializado aún era el estándar y que las referencias del XRUIInputModule seguían vacías.
+- Preparada migración automatizada del único EventSystem a XRUIInputModule con acciones Input System; configuración de UI Press en XRRayInteractor y UI interaction en ray/poke sin cambiar el prefab oficial de manos.
+- WelcomeButton añade logs `[UI-DIAG]` de hover, down, up, click y callback, color de hover/pressed/success y texto `¡Interacción detectada!`.
+- Añadidas pruebas Edit Mode para callback/feedback y estructura XR de MainScene. Validación, compilación y aceptación física pendientes; no se declara resuelto.
+- Ejecutado `QuestHandsSetup.Configure` en Unity 6000.3.27f2 batch; el log confirma validación de Editor pasada y el módulo XR UI quedó serializado.
+- No se completó la última persistencia del OnClick/estado: batch detectó un error de compilación de namespace, ya corregido en fuente, pero no se volvió a abrir Unity por locks residuales. Test Runner abortado por el mismo lock; no se borraron locks/cachés. APK nuevo no generado y aceptación física pendiente.
+
 ## 2026-10-31 — Corrección del conteo de poke interactors
 
 - Inspección del XR Origin Hands de XRI 3.3.2: dos `XRPokeInteractor` pertenecen a las ramas `Left Hand`/`Right Hand`; otros dos provienen de prefabs de interacción anidados bajo `Left Controller`/`Right Controller` del rig base.
@@ -49,3 +110,12 @@
 - Documentados estado inicial, setup del host, pila técnica e incidencias.
 - No se instalaron paquetes ni modificaron controladores/configuración del sistema.
 - Compilación estática de `QuestHandsSetup.cs` y `QuestHandsSetupTests.cs` con Roslyn de Unity `6000.3.27f2` y referencias actuales: exit code 0; la ejecución NUnit requiere Test Runner en Unity y no se ha simulado.
+
+## 2026-11-01 — Corrección del setup y validador XR UI
+
+- Diagnóstico serializado registrado antes de cambiar el código: los rays de mando usan referencias directas `InputActionReference` con acciones del mapa izquierdo/derecho. El validador los rechazaba al exigir el wrapper `ReleaseThresholdButtonReader`, que solo pertenece a rays de interacción bajo las manos.
+- El setup y el validador ahora conservan/exigen `InputActionReference` y verifican `UI Press` / `UI Press Value` desde el mapa lateral correcto de XRI 3.3.2.
+- MainScene asigna los subassets persistentes `Point`, `Click`, `Submit` y `Cancel` del mapa `XRI UI` de `XRI Default Input Actions`, siguiendo el preset oficial XRI. El método Configure vuelve a enlazar esos mismos subassets. La pulsación XR permanece en `XRRayInteractor.uiPressInput`; no se fuerza un binding de trigger sobre el Click del módulo.
+- El `Welcome Panel` tenía un `GraphicRaycaster` estándar que no procesa rayos/poke XR; se sustituyó por `TrackedDeviceGraphicRaycaster` en MainScene y se añadió la comprobación correspondiente al validador.
+- Se amplió el test Edit Mode para comprobar referencias de XRUIInputModule, raycaster y cámara del Canvas, referencias y enable UI de los dos controller rays, y el callback único `WelcomeButton.Activate()` en Runtime Only.
+- Sin cambios de paquetes, prefabs oficiales, jerarquía del rig ni seguimiento de manos. Assembly-CSharp-Editor y VRPuzzleAcademy.EditorTests compilaron con Roslyn y response files del proyecto (exit code 0, salidas en `/tmp`; se omitieron los analyzer/source generator flags por incompatibilidad del launcher local). El Test Runner batch fue bloqueado por el guard de una instancia Unity ya abierta; validación en Editor y aceptación física Quest 2 siguen pendientes.

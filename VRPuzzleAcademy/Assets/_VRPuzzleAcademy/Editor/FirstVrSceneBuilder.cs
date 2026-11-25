@@ -6,7 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
-using UnityEngine.InputSystem.UI;
+using UnityEngine.XR.Interaction.Toolkit.UI;
 using UnityEngine.UI;
 
 namespace VRPuzzleAcademy.Editor
@@ -141,10 +141,7 @@ namespace VRPuzzleAcademy.Editor
         private static void CreateEventSystem()
         {
             var eventSystem = new GameObject("EventSystem", typeof(EventSystem));
-            var inputModule = eventSystem.AddComponent<InputSystemUIInputModule>();
-            inputModule.AssignDefaultActions();
-            // Add XR Tracked Device Graphic Raycaster and hand poke interactor through
-            // XRI/Meta Starter Assets after the package setup is completed.
+            eventSystem.AddComponent<XRUIInputModule>();
         }
 
         private static Material CreateMaterial(string assetName, Color color)

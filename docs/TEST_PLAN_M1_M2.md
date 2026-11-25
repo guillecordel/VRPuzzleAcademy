@@ -1,6 +1,6 @@
 # Plan de pruebas M1/M2 — primera escena Quest
 
-Actualizado: 2026-10-30. El usuario confirmó cero errores y warnings después de generar MainScene. No se ha realizado build ni prueba física Quest 2.
+Actualizado: 2026-11-01. Primer APK probado en Quest 2: arranca y muestra MainScene, ambas manos siguen y los rayos de los mandos aparecen; `Comenzar` no responde. Se investiga/corrige UI XR; la aceptación de interacción queda pendiente.
 
 ## Preparación y verificación automatizada en Unity Editor
 
@@ -8,10 +8,10 @@ Actualizado: 2026-10-30. El usuario confirmó cero errores y warnings después d
 2. Ejecutar `VR Puzzle Academy > Hands > 1. Import official XRI hands samples`. Importa desde Package Manager UI Starter Assets y Hands Interaction Demo de XRI `3.3.2`, sin forzar sobrescrituras.
 3. Esperar importación/recompilación y confirmar que no hay errores.
 4. Ejecutar `VR Puzzle Academy > Hands > 2. Configure Quest 2 hand tracking`.
-5. Ejecutar `VR Puzzle Academy > Hands > 3. Validate Quest 2 hand setup`. Valida una escena activa MainScene, un `XROrigin`, cámara con `TrackedPoseDriver`, dos `XRPokeInteractor`, al menos dos `XRHandTrackingEvents`, un `EventSystem` con `InputSystemUIInputModule`, raycaster rastreado en cada Canvas World Space, botón Start, escena enabled y OpenXR/Android.
+5. Ejecutar `VR Puzzle Academy > Hands > 3. Validate Quest 2 hand setup`. Valida una escena activa MainScene, un `XROrigin`, cámara con `TrackedPoseDriver`, dos `XRPokeInteractor`, al menos dos `XRHandTrackingEvents`, un `EventSystem` con `XRUIInputModule` y sin módulo UI duplicado, acciones UI enlazadas, raycaster rastreado en cada Canvas World Space, botón Start, escena enabled y OpenXR/Android.
 6. En Project Settings / XR Plug-in Management / Android confirmar OpenXR loader. En OpenXR, Meta Quest Support, XR Hand Tracking Subsystem y Meta Hand Tracking Aim deben estar habilitados.
 7. Confirmar Android ARM64/IL2CPP, min API 32, target API 34, Vulkan con OpenGLES3 de fallback. MainScene debe ser primera y enabled en la lista global usada por Build Profiles.
-8. Comprobar Console sin errores/warnings y guardar. En File > Build Profiles seleccionar Android/Meta Quest, confirmar MainScene en Scenes In Build y generar un Development Build APK. Compilar no valida seguimiento de manos.
+8. Comprobar Console sin errores/warnings y guardar. En File > Build Profiles seleccionar Android/Meta Quest, confirmar MainScene en Scenes In Build y generar APK con ARM64/IL2CPP. Package name: `com.vrpuzzleacademy.game`. Guardar como `Builds/Android/VRPuzzleAcademy-Quest2-v0.2-ui-diagnostic.apk`. Compilar no valida interacción física.
 9. Revisar el manifest generado: categoría VR, target Quest, `com.oculus.permission.HAND_TRACKING` y feature opcional `oculus.software.handtracking` deben ser coherentes con los features activos. XR Hands 1.6.3 añade estos elementos cuando OpenXR Meta Quest Support y Hand Tracking están habilitados.
 
 ## Revisión manual de escena
@@ -20,6 +20,9 @@ Actualizado: 2026-10-30. El usuario confirmó cero errores y warnings después d
 - XR Origin Hands prefab de XRI incluye cámara/pose de cabeza y manos izquierda/derecha con eventos, pose del índice y poke interactor.
 - Canvas Welcome Panel usa `TrackedDeviceGraphicRaycaster`; Start Button conserva Unity UI `Button` y el callback `WelcomeButton`.
 - El gesto inicial esperado es acercar el índice (poke). El validador del Editor no genera datos de tracking.
+- `WelcomeButton` registra `[UI-DIAG] READY`, `POINTER_ENTER`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_CLICK` y `ONCLICK_EXECUTED`; filtrar con `adb logcat | grep '\[UI-DIAG\]'`.
+- Clasificación: eventos pointer ausentes indican que el interactor no alcanza el Canvas; eventos pointer en otro objeto indican bloqueo por raycast; `POINTER_CLICK` sin `ONCLICK_EXECUTED` indica fallo de callback; `ONCLICK_EXECUTED` sin estado/color esperado indica referencia visual rota.
+- Estado esperado: `Botón pulsado…` durante down y `¡Interacción detectada!` tras OnClick; hover azul claro, pulsación azul oscuro y éxito verde.
 
 ## Prueba física Quest 2 requerida (no ejecutada)
 
@@ -33,6 +36,17 @@ Precondiciones: Quest 2 en Developer Mode, seguimiento de manos habilitado en el
 6. Repetir con iluminación habitual y postura cómoda. Registrar versión Horizon OS y resultados.
 
 M2 no se cierra hasta que se confirme selección hands-only de Start en Quest 2 real.
+
+## Instalación y aceptación del APK UI (pendiente de generar)
+
+1. En Build Profiles selecciona Android, ARM64, IL2CPP, OpenXR/Meta Quest y MainScene habilitada.
+2. Genera `Builds/Android/VRPuzzleAcademy-Quest2-v0.2-ui-diagnostic.apk`; confirma `com.vrpuzzleacademy.game` en Player Settings.
+3. Con Quest 2 en modo desarrollador y depuración USB autorizada, `adb devices -l` debe mostrar `device`.
+4. Ejecuta `adb install -r Builds/Android/VRPuzzleAcademy-Quest2-v0.2-ui-diagnostic.apk` y abre la app.
+5. Confirma que aparecen manos y rayos. Apuntar con índice debe aclarar el botón; tocar debe oscurecerlo brevemente, dejarlo verde y mostrar `¡Interacción detectada!`.
+6. Repite con el rayo del mando; el click debe dar el mismo estado/color.
+7. Revisa `adb logcat | grep '\[UI-DIAG\]'`; debe aparecer `POINTER_ENTER`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_CLICK` y `ONCLICK_EXECUTED` para cada método.
+8. No marcar K-008 resuelta hasta confirmar los dos métodos físicamente.
 
 ## Diagnóstico de artefactos Scene View
 
