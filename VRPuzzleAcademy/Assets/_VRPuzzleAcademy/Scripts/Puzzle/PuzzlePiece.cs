@@ -15,6 +15,7 @@ namespace VRPuzzleAcademy.Puzzle
         public int CorrectSlot { get; internal set; }
         public int CorrectFace { get; internal set; }
         public bool IsHeld => grab != null && grab.isSelected;
+        public bool IsSnapped { get; internal set; }
         public event Action<PuzzlePiece> Grabbed;
         public event Action<PuzzlePiece> Released;
 
@@ -41,13 +42,27 @@ namespace VRPuzzleAcademy.Puzzle
 
         private void OnGrabbed(UnityEngine.XR.Interaction.Toolkit.SelectEnterEventArgs args)
         {
-            body.isKinematic = false;
+            IsSnapped = false;
             Grabbed?.Invoke(this);
         }
 
         private void OnReleased(UnityEngine.XR.Interaction.Toolkit.SelectExitEventArgs args)
         {
             Released?.Invoke(this);
+            if (!IsSnapped)
+            {
+                body.isKinematic = false;
+                body.useGravity = true;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsHeld && !IsSnapped && body != null && body.isKinematic)
+            {
+                body.isKinematic = false;
+                body.useGravity = true;
+            }
         }
     }
 }

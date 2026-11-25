@@ -1,10 +1,12 @@
 using NUnit.Framework;
 using System.Reflection;
 using UnityEditor.SceneManagement;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VRPuzzleAcademy.Puzzle;
 using VRPuzzleAcademy.Quiz;
 
@@ -120,6 +122,29 @@ namespace VRPuzzleAcademy.Tests
         }
 
         [Test]
+        public void Board_DoesNotRedirectDropFromOccupiedSlotToNeighbor()
+        {
+            var root = new GameObject("Tablero de prueba");
+            var board = root.AddComponent<PuzzleBoard>();
+            board.Initialize();
+            var first = PuzzlePieceFactory.Create("lion-0", board.SlotPosition(0));
+            var second = PuzzlePieceFactory.Create("lion-1", board.SlotPosition(0));
+            try
+            {
+                Assert.IsTrue(board.TrySnap(first));
+                Assert.IsFalse(board.TrySnap(second));
+                Assert.AreEqual(1, board.State.OccupiedCount);
+                Assert.IsNull(board.State.PieceAt(1));
+            }
+            finally
+            {
+                Object.DestroyImmediate(first.gameObject);
+                Object.DestroyImmediate(second.gameObject);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void Validator_RequiresSixCorrectIdsFacesAndTurns()
         {
             Assert.IsTrue(PuzzleAssetLoader.TryLoad("Puzzles/lion", out var definition,
@@ -212,6 +237,28 @@ namespace VRPuzzleAcademy.Tests
             Assert.AreEqual(GamePhase.Welcome, controller.Phase);
             Assert.AreEqual(0, session.PieceCount);
             Assert.IsFalse(controller.CanEnterPuzzle);
+        }
+
+        [Test]
+        public void MainScene_HandPinchInteractorsShareGrabLayer()
+        {
+            EditorSceneManager.OpenScene("Assets/_VRPuzzleAcademy/Scenes/MainScene.unity", OpenSceneMode.Single);
+            var origin = GameObject.Find("XR Origin Hands (XR Rig)");
+            Assert.IsNotNull(origin);
+            foreach (var side in new[] { "Left Hand", "Right Hand" })
+            {
+                var path = $"Camera Offset/{side}/Near-Far Interactor";
+                var child = origin.transform.Find(path);
+                Assert.IsNotNull(child, path);
+                var interactor = child.GetComponent<NearFarInteractor>();
+                Assert.IsNotNull(interactor, path);
+                Assert.IsTrue(interactor.enabled && child.gameObject.activeInHierarchy, path);
+                Assert.AreEqual(1, interactor.interactionLayers.value & 1, path);
+                var input = new SerializedObject(interactor)
+                    .FindProperty("m_SelectInput.m_ObjectReferenceObject");
+                Assert.IsNotNull(input, path);
+                Assert.IsNotNull(input.objectReferenceValue, $"{path} needs the official pinch Select Input reader.");
+            }
         }
     }
 }

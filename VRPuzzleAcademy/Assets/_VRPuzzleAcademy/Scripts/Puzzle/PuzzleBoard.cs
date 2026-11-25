@@ -33,9 +33,9 @@ namespace VRPuzzleAcademy.Puzzle
                 var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 marker.name = $"Casilla {i}";
                 marker.transform.SetParent(transform, false);
-                marker.transform.localPosition = new Vector3((i % 3 - 1) * .19f, .001f,
-                    (i < 3 ? .105f : -.105f));
-                marker.transform.localScale = new Vector3(.173f, .012f, .173f);
+                marker.transform.localPosition = new Vector3((i % 3 - 1) * .172f, .001f,
+                    (i < 3 ? .086f : -.086f));
+                marker.transform.localScale = new Vector3(.165f, .012f, .165f);
                 markers[i] = marker.GetComponent<Renderer>();
                 var target = new GameObject($"Centro pieza {i}").transform;
                 target.SetParent(transform, false);
@@ -60,19 +60,23 @@ namespace VRPuzzleAcademy.Puzzle
             var bestDistance = SnapRadius;
             for (var i = 0; i < 6; i++)
             {
-                if (state.PieceAt(i) != null) continue;
                 var distance = Vector3.Distance(piece.transform.position, SlotPosition(i));
                 if (distance >= bestDistance) continue;
                 bestDistance = distance;
                 bestSlot = i;
             }
             if (bestSlot < 0) return false;
+            if (state.PieceAt(bestSlot) != null) return false;
             var pose = CubeOrientation.Nearest(Quaternion.Inverse(transform.rotation) * piece.transform.rotation);
             if (!state.TryPlace(piece.PieceId, bestSlot, pose)) return false;
             var body = piece.GetComponent<Rigidbody>();
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
             body.isKinematic = true;
+            piece.IsSnapped = true;
             piece.transform.SetPositionAndRotation(SlotPosition(bestSlot), transform.rotation * CubeOrientation.Rotation(pose));
             UpdateMarker(bestSlot);
             Debug.Log($"[PUZZLE] {piece.PieceId} colocada en casilla {bestSlot}, cara {pose.Face}, giro {pose.Turn}.", this);

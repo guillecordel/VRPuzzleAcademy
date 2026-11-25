@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-## M3 aceptado físicamente; M4 en desarrollo (2026-11-25)
+## M3 aceptado físicamente; M4 listo para prueba física (2026-11-25)
 
 - El usuario probó el APK v0.3 en Quest 2: 10/10 criterios físicos superados.
   Funcionan ambas manos, Comenzar con índice, selección de dos asignaturas,
@@ -10,19 +10,29 @@
 - M3 queda aceptado. El APK v0.3 se conserva como referencia; M4 requiere
   compilación, pruebas y validación física independientes.
 - M4.1: factoría de una pieza cúbica agarrable con XRI 3.3.2, collider y
-  Rigidbody. La copia aislada compiló y ejecutó 13/13 EditMode; manipulación
-  física con Quest 2 pendiente.
+  Rigidbody. La etapa pasó 13/13 EditMode; la prueba física de mano sigue
+  pendiente en Quest 2.
 - M4.2: definición JSON de seis piezas y león provisional propio, con un
-  fragmento de atlas asignado a una cara de cada cubo. Unity compiló y
-  ejecutó 15/15 EditMode en la copia aislada; tablero e integración pendientes.
+  fragmento de atlas asignado a una cara de cada cubo. La etapa pasó 15/15
+  EditMode en la copia aislada.
 - M4.3/M4.4: tablero 3×2 con snap discreto y validador por ID, cara y giro;
-  18/18 y 19/19 EditMode respectivamente en copia aislada. Falta integración
-  con M3, APK y prueba de manipulación física.
+  las etapas pasaron 18/18 y 19/19 EditMode respectivamente. Se añadió una
+  regresión para evitar que una pieza rechazada en una casilla ocupada se
+  redirija automáticamente a otra.
 - M4.5: la pantalla 6/6 ofrece Entrar al puzzle y crea una única mesa con
   seis cubos. Comprobar muestra Puzzle Resuelto/Incorrecto; Reiniciar vuelve a
-  bienvenida. Unity compiló y ejecutó 21/21 EditMode en copia aislada.
+  bienvenida. Unity compiló y ejecutó 23/23 EditMode (incluidos M3, XR y una
+  regresión de snap) y 1/1 PlayMode en la copia aislada.
+- M4.6: build Android final terminado con Unity 6000.3.27f2. APK ARM64/IL2CPP
+  en `VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.4-m4.apk`;
+  paquete `com.vrpuzzleacademy.game`, versión 0.4.0 (código 4), target 34,
+  permiso OpenXR Hand Tracking. SHA-256:
+  `979b85ea86726fa54925eb1c57cfe9d6538b27ba6e6a3f6025582be593053e35`.
+- El APK no se ha instalado ni probado físicamente en esta ejecución. M4 sigue
+  pendiente de validar pinza, giros, snap, posiciones/orientaciones y lectura
+  de la interfaz en Quest 2; no se acepta el hito todavía.
 
-## M3 en desarrollo (2026-11-25)
+## Registro de M3 (2026-11-25)
 
 - M2 quedó validado físicamente en Quest 2 con el APK v0.2: arranque,
   MainScene, ambas manos y Comenzar por mando o toque de índice.

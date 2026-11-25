@@ -1,5 +1,19 @@
 # Pila técnica — VR Puzzle Academy
 
+## M4 (2026-11-25)
+
+- Puzzle: cubos con XRGrabInteractable de XRI 3.3.2, Rigidbody y seis caras
+  de malla; tablero 3×2 y orientación discreta de 24 posturas.
+- Arte inicial: SVG original provisional `docs/lion-source.svg`, rasterizado
+  a PNG de 768×512. La definición `Resources/Puzzles/lion.json` asigna
+  fragmentos y caras; otro animal requiere otro JSON y atlas con el mismo
+  esquema, seleccionable mediante `puzzleResourcePath` del QuizGameController.
+- Android M4: versión 0.4.0 (código 4), ARM64/IL2CPP y el paquete existente
+  `com.vrpuzzleacademy.game`. Sin cambios de paquetes XR ni OpenXR.
+- El APK M4 se compiló con Unity 6000.3.27f2 y se verificó con `aapt` y el
+  contenido ZIP. El APK lleva `lib/arm64-v8a` de IL2CPP/Unity/OpenXR y declara
+  Hand Tracking; la ejecución en hardware sigue pendiente.
+
 Revisión de compatibilidad: 2026-10-30. Las versiones de Unity, Meta XR y Unity XR cambian con frecuencia; comprobar de nuevo en el momento de instalarlas.
 
 | Componente | Selección prevista | Evidencia / condición |
@@ -16,10 +30,10 @@ Revisión de compatibilidad: 2026-10-30. Las versiones de Unity, Meta XR y Unity
 | XR Interaction Toolkit | `com.unity.xr.interaction.toolkit` 3.3.2 | Resuelto; contiene muestras oficiales Starter Assets y Hands Interaction Demo. |
 | XR Hands | `com.unity.xr.hands` 1.6.3 | Resuelto; feature OpenXR del subsistema de manos estaba desactivada. |
 | Meta XR | Meta XR All-in-One / Interaction SDK | No instalado. La configuración inicial utiliza el rig XRI Hands Demo mediante OpenXR y no equivale a importar Meta Interaction SDK. Revaluar al implementar agarre del puzzle/Building Blocks. |
-| Interacción de manos | Prefab `XR Origin Hands (XR Rig)` de XRI Hands Interaction Demo; dos `XRPokeInteractor` y `TrackedDeviceGraphicRaycaster` en UI World Space | Automatización preparada; falta importar/aplicar en Editor y probar en Quest. |
-| Android Quest | ARM64, IL2CPP, min API 32, target API 34; Vulkan primario, OpenGLES3 fallback | Valores preparados por el menú de configuración. Meta recomienda min 32/target 34 para Quest 2; no se ha compilado APK. |
-| Dispositivo | Meta Quest 2, Android ARM64 | Objetivo solicitado; ningún dispositivo detectado ni probado todavía. |
-| Lenguaje/pruebas | C# y Unity Test Framework (Edit Mode para lógica pura) | Decisión de arquitectura del proyecto; aún no existe proyecto Unity. |
+| Interacción de manos | Prefab `XR Origin Hands (XR Rig)` de XRI Hands Interaction Demo; dos `XRPokeInteractor` y `TrackedDeviceGraphicRaycaster` en UI World Space | La escena y prueba Editor confirman los interactores de pinza/capa. Manipulación real de cubos en Quest pendiente. |
+| Android Quest | ARM64, IL2CPP, min API 32, target API 34; Vulkan primario, OpenGLES3 fallback | APK M4 compilado y verificado; paquete `com.vrpuzzleacademy.game`, versión 0.4.0/código 4. |
+| Dispositivo | Meta Quest 2, Android ARM64 | `adb devices -l` no detecta ningún dispositivo ahora; la instalación y prueba M4 siguen pendientes. |
+| Lenguaje/pruebas | C# y Unity Test Framework (EditMode y PlayMode) | Proyecto verificado con 23 EditMode y una prueba PlayMode para agarre/snap; prueba física pendiente. |
 
 ## Fuentes oficiales consultadas
 

@@ -1,5 +1,23 @@
 # Registro de cambios
 
+## 2026-11-25 — M4.6: verificación final y APK de prueba
+
+- Unity 6000.3.27f2 ejecutó la suite EditMode final: 23 Passed, 0 Failed,
+  0 Inconclusive y 0 Skipped. Incluye 11 pruebas Puzzle M4, cinco XR y siete
+  pruebas M3. La regresión comprueba que soltar sobre una casilla ocupada no
+  redirige la pieza a una vecina.
+- PlayMode: 1 Passed, 0 Failed, 0 Inconclusive, 0 Skipped. Un
+  `XRDirectInteractor` agarra la pieza, la suelta para hacer snap, la vuelve a
+  agarrar y la libera lejos del tablero.
+- Build Android IL2CPP completado desde `Builds/M4VerificationProject` para
+  evitar agotar el tmpfs de `/tmp`. APK en
+  `Builds/Android/VRPuzzleAcademy-Quest2-v0.4-m4.apk`; `aapt` confirma paquete
+  `com.vrpuzzleacademy.game`, versión 0.4.0/código 4 y target 34. Contiene
+  `lib/arm64-v8a/libil2cpp.so`, `libunity.so`, `libopenxr_loader.so` y el
+  permiso `com.oculus.permission.HAND_TRACKING`.
+- SHA-256 del APK: `979b85ea86726fa54925eb1c57cfe9d6538b27ba6e6a3f6025582be593053e35`.
+- El APK aún requiere prueba física en Quest 2; M4 no se declara aceptado.
+
 ## 2026-11-25 — M4.5: transición del cuestionario al puzzle
 
 - El estado 6/6 ofrece Entrar al puzzle; el acceso exige seis recompensas y

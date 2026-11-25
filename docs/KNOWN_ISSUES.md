@@ -1,5 +1,28 @@
 # Incidencias conocidas
 
+## K-018 — M4 pendiente de prueba física en Quest 2
+
+- Fecha: 2026-11-25. Fase: M4. Severidad: gate de aceptación.
+- Reproducción: completar 6/6 preguntas y manipular los seis cubos con pinza
+  y mandos en Quest 2; comprobar snap, orientaciones y UI.
+- Estado: 23/23 EditMode y 1/1 PlayMode pasan en copia aislada. El PlayMode
+  ejecuta agarre con `XRDirectInteractor`, snap, retirada y liberación fuera
+  del tablero. La respuesta física de pinza, legibilidad y estabilidad del
+  snap aún no se ha observado. APK v0.4 generado; SHA-256:
+  `979b85ea86726fa54925eb1c57cfe9d6538b27ba6e6a3f6025582be593053e35`.
+- Resolución requerida: ejecutar `docs/TEST_PLAN_M4.md` en el visor y registrar
+  defectos concretos. M4 no está aceptado hasta ese resultado.
+
+## K-019 — La primera compilación M4 agotó `/tmp`
+
+- Fecha: 2026-11-25. Fase: build M4. Severidad: bloqueó ese intento.
+- Reproducción: compilar Android IL2CPP desde una copia de 7,6 GB sobre el
+  tmpfs de `/tmp`; Gradle no pudo copiar `libunity.so` y `libil2cpp.so`.
+- Estado: resuelto. La compilación posterior desde la copia ignorada
+  `Builds/M4VerificationProject` terminó correctamente; APK verificado para
+  ARM64/IL2CPP, package name y versión 0.4.0. No se sobrescribieron APKs
+  anteriores.
+
 ## K-015 — M3 aceptado en Quest 2
 
 - Fecha: 2026-11-25. Fase: M3. Severidad: gate de aceptación.
