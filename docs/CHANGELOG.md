@@ -1,5 +1,27 @@
 # Registro de cambios
 
+## 2026-11-26 — M4.1: aparición progresiva, almacén e imágenes de usuario
+
+- La causa del fallo físico del APK v0.4 era la creación de las seis piezas al
+  entrar a la fase de puzzle. Ahora el tablero y los slots nacen vacíos; cada
+  recompensa crea solo una pieza sobre la base azul y esta queda agarrable
+  cuando aterriza.
+- Se incorporó la catalogación aleatoria uniforme por partida de Limón y Perro.
+  Las imágenes originales del usuario se conservan sin modificar; en Unity se
+  importaron texturas legibles en PNG para mantener el formato de imagen real.
+  La división en N celdas conserva la proporción, y N=6 genera 3×2.
+- Se corrigió el soporte dinámico de layouts y estado para 4, 5, 6 u 8 piezas,
+  y el acceso repetido a montaje no vuelve a abrirlo ni duplica recompensas.
+- Unity 6000.3.27f2: EditMode **34/34** y PlayMode **2/2** en copia aislada.
+- Build Android final: `Builds/Android/VRPuzzleAcademy-Quest2-v0.4.1-m4-fix.apk`,
+  package `com.vrpuzzleacademy.game`, versionName 0.4.1/code 5, Android
+  ARM64/IL2CPP, min SDK 32/target 34, permiso de hand tracking/OpenXR.
+  `aapt` inspeccionó el manifiesto y bibliotecas; `apksigner` verificó v2 y
+  confirmó la misma clave de firma que el APK v0.4. SHA-256:
+  `571ce76b3580f15e13af4a00da5cc8e862556f753c6cb9012a919822d80984bc`.
+- La Quest 2 está autorizada en ADB, pero el APK no se instaló ni se inició.
+  La prueba física y la aceptación de M4 siguen pendientes.
+
 ## 2026-11-25 — M4.6: verificación final y APK de prueba
 
 - Unity 6000.3.27f2 ejecutó la suite EditMode final: 23 Passed, 0 Failed,

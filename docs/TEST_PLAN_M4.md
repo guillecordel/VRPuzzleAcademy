@@ -1,5 +1,56 @@
 # Plan de pruebas M4 — Rompecabezas 3D
 
+## Corrección M4.1 — prueba física requerida en Quest 2 (2026-11-26)
+
+La prueba de v0.4 encontró que las seis piezas aparecían agrupadas y el tablero
+parecía montado. En la corrección, la mesa y sus slots se crean vacíos al
+comenzar el quiz; cada acierto desbloquea y deja caer una sola pieza desde
+0,42 m sobre su ubicación separada de almacenamiento azul. `XRGrabInteractable`
+se habilita al aterrizar en la plataforma. Los slots finales solo cambian al
+colocar manualmente y aceptar la pieza en su slot correcto.
+
+- EditMode Unity 6000.3.27f2: **34 Passed / 0 Failed / 0 Inconclusive / 0
+  Skipped**. Informe: `/tmp/vrpa-m4-images-final-editmode.xml`.
+- PlayMode: **2 Passed / 0 Failed / 0 Inconclusive / 0 Skipped**. Informe:
+  `/tmp/vrpa-m4-images-final-playmode.xml`. Verifica XRDirectInteractor, caída sobre
+  plataforma, estabilización y habilitación de agarre tras aterrizar.
+- Las pruebas cubren imágenes Limón/Perro, elección uniforme con secuencia
+  reproducible, proporciones, layouts y conteo 4/5/6/8, tablero vacío, spawn
+  una vez por recompensa, sin auto-snap, slots ocupados y puzzle incompleto.
+- Resultado físico de la corrección: **pendiente**. No aceptar M4 todavía.
+- APK: `VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.4.1-m4-fix.apk`,
+  SHA-256 `571ce76b3580f15e13af4a00da5cc8e862556f753c6cb9012a919822d80984bc`.
+  Unity informó `Build Finished, Result: Success`; `aapt` confirma package,
+  versionCode 5, versionName 0.4.1, ARM64, min SDK 32, target SDK 34 y permiso
+  `com.oculus.permission.HAND_TRACKING`. `apksigner` valida firma v2 y su
+  certificado coincide con el de v0.4 para permitir actualización en sitio.
+
+### Pasos actualizados para Quest 2
+
+1. Habilitar Developer Mode, conectar Quest por USB y aceptar el diálogo de
+   depuración; comprobar `adb devices -l` hasta que muestre `device`.
+2. Desde la raíz del repositorio ejecutar
+   `adb install -r VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.4.1-m4-fix.apk`.
+3. Iniciar VR Puzzle Academy. Antes de responder, confirmar que hay una mesa,
+   plataforma azul y slots vacíos, sin piezas sobre el tablero.
+4. Responder incorrectamente: no aparece pieza nueva. Responder correctamente:
+   aparece exactamente una pieza sobre la base azul, cae sin solaparse y no
+   llena ningún slot. Esperar a que aterrice y agarrarla con pinza; repetir con
+   el mando para confirmar el fallback.
+5. Completar seis aciertos y entrar al puzzle. Confirmar que siguen siendo las
+   mismas seis piezas/imágenes, que el tablero empezó vacío y que cada pieza
+   se puede levantar individualmente, mover, girar, soltar en la base y volver
+   a agarrar.
+6. Probar una pieza en slot equivocado y un slot ya ocupado: la pieza debe
+   permanecer recuperable y no desplazar a otra. Colocar piezas correctas y
+   confirmar que Puzzle Resuelto solo aparece con todas las piezas en IDs,
+   posiciones y orientaciones válidas.
+7. Reiniciar una partida; verificar 0/N y que Limón o Perro se conserva durante
+   cada partida. Jugar partidas nuevas hasta observar ambos recursos (el sorteo
+   tiene probabilidad 1/2, no garantiza alternancia en dos intentos).
+8. Capturar los resultados y anotar modelo de interacción (mano/mando),
+   legibilidad y estabilidad física. Solo entonces cerrar K-018/K-020.
+
 ## M4.1 — Pieza aislada
 
 - La factoría crea un cubo 3D de 16 cm, con MeshFilter/MeshRenderer,
@@ -11,7 +62,7 @@
 - Pendiente comprobar físicamente pinza, giro y suelta con Quest 2. La prueba
   automatizada no demuestra que el seguimiento manual seleccione la pieza.
 
-## Etapas pendientes
+## Historial de etapas previas al correctivo
 
 M4.2: seis piezas e imagen. Unity 6000.3.27f2 compiló y ejecutó 15/15
 EditMode en copia aislada (`/tmp/vrpa-m4-stage2-tests.xml`); verificó seis
@@ -35,15 +86,17 @@ Cada etapa requiere compilación y pruebas antes de pasar a la siguiente.
 
 ## M4.5 — Integración con M3
 
-- Tras el sexto acierto aparece Entrar al puzzle. Solo con 6/6 recompensas
-  se crea una instancia de Puzzle Stage con seis cubos y una mesa 3×2.
+- Registro de la versión inicial v0.4: tras el sexto acierto aparecía Entrar al
+  puzzle y la etapa inicial creaba seis cubos. La prueba física detectó que
+  aparecían juntos; el flujo quedó sustituido por la integración progresiva
+  documentada en M4.1 correctivo, arriba.
 - El botón Comprobar emite el resultado sin descontar vidas; Reiniciar vuelve
   a bienvenida, restablece recompensas y elimina la etapa de puzzle.
 - EditMode en copia aislada: 21 Passed / 0 Failed
   (`/tmp/vrpa-m4-stage5-tests.xml`). Incluye transición, seis piezas,
   prevención de segunda entrada y eventos Pointer de Comprobar.
 
-## M4.6 — Verificación automatizada y APK
+## M4.6 — Verificación automatizada y APK base v0.4 (antes del correctivo)
 
 - EditMode final en Unity 6000.3.27f2: **23 Passed, 0 Failed, 0 Inconclusive,
   0 Skipped** (`/tmp/vrpa-m4-final-editmode.xml`). 11 pruebas puzzle, cinco
@@ -60,7 +113,7 @@ Cada etapa requiere compilación y pruebas antes de pasar a la siguiente.
   min SDK 32 y target SDK 34; ZIP contiene las bibliotecas ARM64 IL2CPP,
   Unity y OpenXR. El manifest incluye permiso de hand tracking.
 
-## M4.6 — Instalación y prueba física pendientes
+## M4.6 — Instrucciones históricas del APK base v0.4
 
 1. En Unity: `Window > General > Test Runner` → EditMode → Run All;
    después PlayMode → Run All. Ejecutar también

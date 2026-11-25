@@ -1,5 +1,36 @@
 # Estado del proyecto
 
+## M4.1 correctivo — APK para validación física pendiente (2026-11-26)
+
+- Diagnóstico del v0.4 físico: `PuzzleManager.Initialize` creaba los seis cubos
+  al entrar al puzzle y los situaba junto al tablero; por eso aparecían juntos
+  y parecían premontados. El flujo de quiz solo contaba las recompensas.
+- Ahora el quiz crea al empezar una mesa con slots vacíos y una plataforma azul.
+  Cada acierto materializa una sola pieza en una posición distinta, 42 cm sobre
+  la zona de almacenamiento. La pieza usa Rigidbody/collider/XRGrabInteractable;
+  su interactor se habilita al colisionar con la plataforma azul. El tablero
+  rechaza el snap de una pieza en cualquier slot que no sea el suyo.
+- Integradas las imágenes de usuario Limón y Perro; se elige una uniformemente
+  una vez por partida y se conserva. Sus originales fuera de Assets permanecen
+  intactos. Las texturas importadas cubren toda la ilustración manteniendo
+  proporción; la cuadrícula produce exactamente N fragmentos por cuestionario.
+- EditMode Unity 6000.3.27f2: **34 Passed, 0 Failed, 0 Inconclusive, 0 Skipped**
+  (`/tmp/vrpa-m4-images-final-editmode.xml`). PlayMode: **2 Passed, 0 Failed,
+  0 Inconclusive, 0 Skipped** (`/tmp/vrpa-m4-images-final-playmode.xml`). Incluyen
+  ambas imágenes, layouts para 4/5/6/8 piezas, almacenamiento, slots vacíos,
+  aparición una vez por acierto y prueba de caída a la plataforma azul.
+- La primera pasada reveló dos errores de compilación y dos fallos de prueba;
+  se corrigieron antes de alcanzar los resultados aprobados arriba.
+- Build de APK 0.4.1 terminado correctamente con Unity 6000.3.27f2; configuración de Android
+  conserva package `com.vrpuzzleacademy.game`, ARM64, IL2CPP, min SDK 32, target
+  SDK 34 y OpenXR/Hand Tracking existentes. M4 no se considera completado hasta
+  volver a probar pinza, mandos, caída, agarre, snap y solución en Quest 2.
+- APK listo: `VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.4.1-m4-fix.apk`
+  (49 MB), SHA-256 `571ce76b3580f15e13af4a00da5cc8e862556f753c6cb9012a919822d80984bc`.
+  `aapt` verificó versión 0.4.1/código 5, package, ARM64 y permisos OpenXR/
+  hand tracking; `apksigner` verificó firma v2, igual a la del APK v0.4.
+  ADB ve una Quest 2 autorizada, pero el APK no se instaló ni se lanzó.
+
 ## M3 aceptado físicamente; M4 listo para prueba física (2026-11-25)
 
 - El usuario probó el APK v0.3 en Quest 2: 10/10 criterios físicos superados.

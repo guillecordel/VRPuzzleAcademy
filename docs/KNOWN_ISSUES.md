@@ -5,13 +5,36 @@
 - Fecha: 2026-11-25. Fase: M4. Severidad: gate de aceptación.
 - Reproducción: completar 6/6 preguntas y manipular los seis cubos con pinza
   y mandos en Quest 2; comprobar snap, orientaciones y UI.
-- Estado: 23/23 EditMode y 1/1 PlayMode pasan en copia aislada. El PlayMode
-  ejecuta agarre con `XRDirectInteractor`, snap, retirada y liberación fuera
-  del tablero. La respuesta física de pinza, legibilidad y estabilidad del
-  snap aún no se ha observado. APK v0.4 generado; SHA-256:
-  `979b85ea86726fa54925eb1c57cfe9d6538b27ba6e6a3f6025582be593053e35`.
+- Estado: el usuario probó v0.4 y confirmó que las piezas aparecían juntas,
+  parecían montadas y no se podían manipular adecuadamente. Causa: el juego
+  creaba todas las piezas al entrar al puzzle y las agrupaba junto al tablero;
+  los aciertos no controlaban la aparición individual. Se corrigió ese flujo.
+  La respuesta física del correctivo, la pinza, legibilidad y estabilidad del
+  snap siguen pendientes de Quest 2. Ver M4.1 correctivo en STATUS y plan M4.
 - Resolución requerida: ejecutar `docs/TEST_PLAN_M4.md` en el visor y registrar
   defectos concretos. M4 no está aceptado hasta ese resultado.
+
+## K-020 — Confirmar comportamiento de aparición y agarre en APK correctivo
+
+- Fecha: 2026-11-26. Fase: M4.1 correctivo. Severidad: gate físico.
+- Reproducción: con el nuevo APK, responder correctamente y observar que cada
+  pieza cae individualmente en la plataforma azul, queda agarrable tras
+  aterrizar y no ocupa un slot hasta que el usuario la coloque.
+- Estado: lógica y física simulada verificadas por 34 EditMode y 2 PlayMode.
+  APK v0.4.1 generado y verificado, SHA-256
+  `571ce76b3580f15e13af4a00da5cc8e862556f753c6cb9012a919822d80984bc`.
+  ADB detecta una Quest 2 autorizada; no se instaló ni se abrió el APK. La
+  prueba física sigue pendiente y no se declara resuelto el defecto hasta
+  registrar esa comprobación.
+
+## K-021 — Licencia de imágenes aportadas
+
+- Fecha: 2026-11-26. Fase: M4.1 correctivo. Severidad: distribución externa.
+- Procedencia: archivos `puzzle_limon.jpg` y `puzzle_perro.jpg` facilitados por
+  el usuario. Los originales siguen en `VRPuzzleAcademy_PuzzleImages/` sin
+  modificación; las copias Unity se importaron en PNG.
+- Estado: los derechos de redistribución no están verificados. Uso de pruebas
+  internas preparado; confirmar licencia antes de publicar el APK externamente.
 
 ## K-019 — La primera compilación M4 agotó `/tmp`
 
