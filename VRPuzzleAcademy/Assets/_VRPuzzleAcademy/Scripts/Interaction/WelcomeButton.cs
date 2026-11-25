@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using UnityEngine.Events;
+using VRPuzzleAcademy.Quiz;
 
 namespace VRPuzzleAcademy.Interaction
 {
@@ -22,7 +22,6 @@ namespace VRPuzzleAcademy.Interaction
         private Color normalColor;
         private bool isHovered;
         private bool isPressed;
-        private UnityAction persistentClickAction;
 
         public bool hasExecutedClick { get; private set; }
 
@@ -32,15 +31,7 @@ namespace VRPuzzleAcademy.Interaction
             buttonImage = button.targetGraphic as Image;
             if (buttonImage != null)
                 normalColor = buttonImage.color;
-            persistentClickAction = Activate;
-            button.onClick.AddListener(persistentClickAction);
             LogDiagnostic("READY", $"Button interactable={button.interactable}; Image raycast={buttonImage != null && buttonImage.raycastTarget}");
-        }
-
-        private void OnDestroy()
-        {
-            if (button != null)
-                button.onClick.RemoveListener(persistentClickAction);
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -85,6 +76,7 @@ namespace VRPuzzleAcademy.Interaction
             if (buttonImage != null)
                 buttonImage.color = successColor;
             LogDiagnostic("ONCLICK_EXECUTED", "Estado cambiado a ¡Interacción detectada!.");
+            GetComponentInParent<QuizGameController>()?.StartQuiz();
         }
 
         private void UpdateColor(Color color)
