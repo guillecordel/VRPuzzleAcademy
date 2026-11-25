@@ -12,6 +12,8 @@ namespace VRPuzzleAcademy.Puzzle
         private XRGrabInteractable grab;
 
         public string PieceId => pieceId;
+        public int CorrectSlot { get; internal set; }
+        public int CorrectFace { get; internal set; }
         public bool IsHeld => grab != null && grab.isSelected;
         public event Action<PuzzlePiece> Grabbed;
         public event Action<PuzzlePiece> Released;

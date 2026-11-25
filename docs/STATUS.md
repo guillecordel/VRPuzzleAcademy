@@ -12,6 +12,9 @@
 - M4.1: factoría de una pieza cúbica agarrable con XRI 3.3.2, collider y
   Rigidbody. La copia aislada compiló y ejecutó 13/13 EditMode; manipulación
   física con Quest 2 pendiente.
+- M4.2: definición JSON de seis piezas y león provisional propio, con un
+  fragmento de atlas asignado a una cara de cada cubo. Unity compiló y
+  ejecutó 15/15 EditMode en la copia aislada; tablero e integración pendientes.
 
 ## M3 en desarrollo (2026-11-25)
 

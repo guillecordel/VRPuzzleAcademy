@@ -1,0 +1,13 @@
+{
+  "animalId": "lion",
+  "displayName": "León",
+  "atlasResourcePath": "Puzzles/lion",
+  "pieces": [
+    {"id":"lion-0","slot":0,"face":0,"turn":0},
+    {"id":"lion-1","slot":1,"face":1,"turn":0},
+    {"id":"lion-2","slot":2,"face":2,"turn":0},
+    {"id":"lion-3","slot":3,"face":3,"turn":0},
+    {"id":"lion-4","slot":4,"face":4,"turn":0},
+    {"id":"lion-5","slot":5,"face":5,"turn":0}
+  ]
+}

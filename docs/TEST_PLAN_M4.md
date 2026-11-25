@@ -13,6 +13,12 @@
 
 ## Etapas pendientes
 
-M4.2: seis piezas e imagen; M4.3: tablero y snap; M4.4: solución;
+M4.2: seis piezas e imagen. Unity 6000.3.27f2 compiló y ejecutó 15/15
+EditMode en copia aislada (`/tmp/vrpa-m4-stage2-tests.xml`); verificó seis
+IDs/caras/fragmentos y el atlas 768×512. La ilustración provisional propia
+del león procede de `docs/lion-source.svg`, rasterizada con ImageMagick.
+La organización espacial y manipulación de las seis piezas queda para M4.3.
+
+M4.3: tablero y snap; M4.4: solución;
 M4.5: transición desde el cuestionario; M4.6: pruebas finales y APK.
 Cada etapa requiere compilación y pruebas antes de pasar a la siguiente.

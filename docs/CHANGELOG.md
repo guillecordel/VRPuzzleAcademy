@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-11-25 — M4.2: seis caras y arte provisional
+
+- Añadida definición JSON del león con seis IDs, posiciones y caras únicas;
+  cada cubo tiene malla 3D de seis caras y fragmento UV reproducible.
+- Ilustración original provisional del león en SVG, rasterizada a PNG para
+  Unity; el importador conserva 768×512 sin escalado NPOT.
+- Unity 6000.3.27f2 compiló y ejecutó 15/15 EditMode en copia aislada.
+
 ## 2026-11-25 — M4.1: pieza 3D agarrable
 
 - Añadida pieza física con identificador, collider, Rigidbody y
