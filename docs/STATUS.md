@@ -1,5 +1,30 @@
 # Estado del proyecto
 
+## M3 en desarrollo (2026-11-25)
+
+- M2 quedó validado físicamente en Quest 2 con el APK v0.2: arranque,
+  MainScene, ambas manos y Comenzar por mando o toque de índice.
+- M3 añade dos bancos JSON locales (Interfaces de Usuario y Accesibilidad de
+  Interfaces), selección en bienvenida, seis preguntas por partida, cuatro
+  respuestas, reintentos y una pieza por acierto.
+- La fase Puzzle muestra el acceso preparado tras 6/6; el rompecabezas físico
+  se implementará en M4. M3 aún requiere prueba física en Quest 2.
+- Roslyn compiló `VRPuzzleAcademy.Quiz`, `Assembly-CSharp`,
+  `Assembly-CSharp-Editor` y `VRPuzzleAcademy.EditorTests` (exit code 0).
+- Unity 6000.3.27f2 ejecutó la batería EditMode en una copia temporal aislada:
+  **12 passed, 0 failed**, incluido el test de selector, Start, botones y XR.
+  La batería se repitió después del build Android con el mismo resultado.
+- El proyecto original conserva un `UnityLockfile`; la ejecución EditMode se
+  realizó sobre una copia temporal aislada para respetar el Editor.
+- APK M3 Android ARM64/IL2CPP generado en copia aislada y copiado a
+  `VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.3-m3.apk`.
+  El manifiesto declara `com.vrpuzzleacademy.game`, versión 0.3.0 (código 3),
+  y el APK contiene `lib/arm64-v8a/libil2cpp.so` y OpenXR Hands.
+- SHA-256 del APK M3: `5da05324b8a170b6a0457e9c61aa417f6c666f6f67bfad331b884f926c24b9a6`.
+  El APK v0.2 permanece intacto como referencia.
+- ADB detecta Quest 2 como `unauthorized`; la instalación y aceptación física
+  requieren aprobar la depuración USB dentro del visor.
+
 ## Hito M2 validado físicamente (2026-11-25)
 
 El usuario confirma que el APK v0.2 arranca en Meta Quest 2, muestra MainScene,
@@ -8,7 +33,7 @@ sigue ambas manos y permite pulsar Comenzar tanto con mandos como con el dedo
 aceptado físicamente; el trabajo actual pasa a M3. Los diagnósticos históricos
 de M2 que aparecen más abajo describen el estado anterior a esta aceptación.
 
-Última revisión: 2026-11-01
+## Histórico de M2 (revisión anterior: 2026-11-01)
 
 ## Diagnóstico vigente del validador (2026-11-01)
 

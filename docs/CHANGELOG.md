@@ -1,5 +1,35 @@
 # Registro de cambios
 
+## 2026-11-25 — M3: cuestionario JSON y UI XR
+
+- Añadido banco local de Interfaces de Usuario con seis preguntas y validación
+  de asignatura, IDs, enunciados, cuatro respuestas e índice correcto.
+- Añadidas sesión de seis preguntas y recompensas por ID, con reintentos sin
+  penalización, avance solo tras acierto, prevención de duplicados y reinicio.
+- El botón Comenzar abre un panel de cuestionario dentro del Canvas XR actual;
+  se conservan EventSystem, XROrigin y raycaster. Los botones muestran hover,
+  pulsación y feedback de acierto/error.
+- La pantalla de bienvenida permite elegir entre bancos JSON válidos mediante
+  botones de asignatura; la ruta serializada define la selección inicial.
+- El sexto acierto muestra `¡Has conseguido todas las piezas!` y prepara el
+  estado Puzzle. La interacción física de cubos queda para M4.
+- Añadidas pruebas EditMode de JSON, flujo, recompensas, reinicio, eventos UI,
+  selector de asignatura y estructura XR. Roslyn compiló los cuatro ensamblados
+  afectados (exit code 0). Unity 6000.3.27f2 ejecutó 12/12 pruebas con éxito
+  en una copia aislada; una primera ejecución detectó y permitió corregir la
+  condición de finalización tras el sexto acierto.
+- Añadido comando de build Android ARM64/IL2CPP para el APK de prueba M3.
+- Versión Android M3 fijada en `0.3.0` (código 3), conservando el package name
+  `com.vrpuzzleacademy.game`.
+- Build Android ejecutado con éxito en copia aislada. APK M3 de 46 MB copiado
+  a `Builds/Android/VRPuzzleAcademy-Quest2-v0.3-m3.apk`; `aapt` confirma
+  paquete/versión y el archivo contiene bibliotecas ARM64 de IL2CPP, OpenXR y
+  OpenXR Hands. SHA-256: `5da05324b8a170b6a0457e9c61aa417f6c666f6f67bfad331b884f926c24b9a6`.
+- ADB detecta Quest 2 como `unauthorized`; instalación y prueba física pendientes.
+- Repetidas las 12 pruebas EditMode sobre la copia de build final: 12 Passed,
+  0 Failed (`/tmp/vrpa-m3-final-apk-tests.xml`).
+- La prueba física en Quest 2 sigue pendiente; M3 no se considera completado.
+
 ## 2026-11-25 — Aceptación física de M2
 
 - APK v0.2 probado por el usuario en Meta Quest 2: arranque, MainScene,

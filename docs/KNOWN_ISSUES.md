@@ -1,5 +1,35 @@
 # Incidencias conocidas
 
+## K-015 — M3 pendiente de aceptación en Quest 2
+
+- Fecha: 2026-11-25. Fase: M3. Severidad: gate de aceptación.
+- Reproducción: generar un APK con M3 y completar las seis preguntas por toque
+  de índice y por mando en Meta Quest 2.
+- Estado: implementación preparada; 12/12 pruebas EditMode pasan en una copia
+  aislada del proyecto. No hay aún observación física del cuestionario M3.
+- Resolución requerida: ejecutar el plan `docs/TEST_PLAN_M3.md`, registrar el
+  resultado y corregir cualquier fallo real antes de declarar M3 completado.
+
+## K-017 — Quest 2 requiere autorización de depuración USB
+
+- Fecha: 2026-11-25. Fase: instalación del APK M3. Severidad: bloquea la
+  instalación por ADB, no la compilación.
+- Reproducción: `adb devices -l` detecta el visor con estado `unauthorized`.
+- Estado: APK v0.3 generado y verificado; pendiente de que el usuario acepte
+  la solicitud de depuración USB dentro de Quest 2.
+- Resolución: aceptar la solicitud en el visor y repetir `adb devices -l`
+  hasta ver `device`; entonces instalar el APK M3.
+
+## K-016 — El proyecto original está bloqueado por Unity durante la verificación M3
+
+- Fecha: 2026-11-25. Fase: verificación EditMode. Severidad: no bloquea el
+  desarrollo, pero impide ejecutar batch sobre la ruta original.
+- Reproducción: `Unity -batchmode -runTests` sobre `VRPuzzleAcademy` informa
+  que otra instancia tiene el proyecto abierto. `Temp/UnityLockfile` existe.
+- Estado: no se alteró el lock. Una copia temporal independiente compiló y
+  ejecutó 12/12 pruebas EditMode; la comprobación final en el Editor original
+  sigue pendiente.
+
 ## Actualización de aceptación M2 (2026-11-25)
 
 El usuario probó el APK v0.2 en Quest 2: MainScene, ambas manos y el botón
