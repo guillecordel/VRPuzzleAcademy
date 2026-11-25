@@ -1,14 +1,12 @@
 # Incidencias conocidas
 
-## K-015 — M3 pendiente de aceptación en Quest 2
+## K-015 — M3 aceptado en Quest 2
 
 - Fecha: 2026-11-25. Fase: M3. Severidad: gate de aceptación.
 - Reproducción: generar un APK con M3 y completar las seis preguntas por toque
   de índice y por mando en Meta Quest 2.
-- Estado: implementación preparada; 12/12 pruebas EditMode pasan en una copia
-  aislada del proyecto. No hay aún observación física del cuestionario M3.
-- Resolución requerida: ejecutar el plan `docs/TEST_PLAN_M3.md`, registrar el
-  resultado y corregir cualquier fallo real antes de declarar M3 completado.
+- Estado: resuelto. El usuario confirmó 10/10 criterios físicos con el APK
+  v0.3; 12/12 pruebas EditMode habían pasado. No se observaron fallos M3.
 
 ## K-017 — Quest 2 requiere autorización de depuración USB
 

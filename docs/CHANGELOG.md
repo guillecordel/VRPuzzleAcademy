@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2026-11-25 — Aceptación física de M3
+
+- El usuario confirmó 10/10 criterios en Quest 2 con el APK v0.3: ambas manos,
+  selector de asignatura, seis preguntas, reintentos, 6/6 recompensas,
+  finalización, reinicio y mandos. M3 queda aceptado.
+- La batería EditMode M3 terminó con 12 Passed / 0 Failed.
+
 ## 2026-11-25 — M3: cuestionario JSON y UI XR
 
 - Añadido banco local de Interfaces de Usuario con seis preguntas y validación

@@ -1,5 +1,15 @@
 # Estado del proyecto
 
+## M3 aceptado físicamente; M4 en desarrollo (2026-11-25)
+
+- El usuario probó el APK v0.3 en Quest 2: 10/10 criterios físicos superados.
+  Funcionan ambas manos, Comenzar con índice, selección de dos asignaturas,
+  seis preguntas con reintentos, una pieza por acierto, contador 6/6,
+  mensaje final, reinicio y respuestas mediante mandos.
+- La batería EditMode de M3 terminó con 12 Passed / 0 Failed.
+- M3 queda aceptado. El APK v0.3 se conserva como referencia; M4 requiere
+  compilación, pruebas y validación física independientes.
+
 ## M3 en desarrollo (2026-11-25)
 
 - M2 quedó validado físicamente en Quest 2 con el APK v0.2: arranque,

@@ -1,5 +1,13 @@
 # Plan de pruebas M3 — Cuestionario configurable
 
+## Resultado de aceptación física (2026-11-25)
+
+El usuario confirmó 10/10 criterios en Meta Quest 2 con el APK v0.3: arranque,
+ambas manos, Comenzar por índice, dos asignaturas, seis preguntas con cuatro
+respuestas, reintentos, una pieza por acierto, contador 6/6, mensaje final,
+reinicio y respuesta por mandos. M3 queda aceptado. La batería EditMode previa
+terminó con 12 Passed / 0 Failed.
+
 ## EditMode en Unity 6.3 LTS
 
 1. Abrir `VRPuzzleAcademy` en una única instancia del Editor.
