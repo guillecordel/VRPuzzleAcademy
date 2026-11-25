@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2026-11-25 — M4.1: pieza 3D agarrable
+
+- Añadida pieza física con identificador, collider, Rigidbody y
+  XRGrabInteractable compatible con la capa 0 del rig XRI existente.
+- Añadida prueba EditMode; Unity 6000.3.27f2 compiló el código y ejecutó
+  13/13 pruebas en una copia aislada. El agarre con manos requiere Quest 2.
+
 ## 2026-11-25 — Aceptación física de M3
 
 - El usuario confirmó 10/10 criterios en Quest 2 con el APK v0.3: ambas manos,

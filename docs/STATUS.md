@@ -9,6 +9,9 @@
 - La batería EditMode de M3 terminó con 12 Passed / 0 Failed.
 - M3 queda aceptado. El APK v0.3 se conserva como referencia; M4 requiere
   compilación, pruebas y validación física independientes.
+- M4.1: factoría de una pieza cúbica agarrable con XRI 3.3.2, collider y
+  Rigidbody. La copia aislada compiló y ejecutó 13/13 EditMode; manipulación
+  física con Quest 2 pendiente.
 
 ## M3 en desarrollo (2026-11-25)
 

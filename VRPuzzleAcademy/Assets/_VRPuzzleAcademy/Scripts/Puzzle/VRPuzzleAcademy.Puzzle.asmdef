@@ -1,0 +1,6 @@
+{
+  "name": "VRPuzzleAcademy.Puzzle",
+  "rootNamespace": "VRPuzzleAcademy.Puzzle",
+  "references": ["Unity.XR.Interaction.Toolkit"],
+  "autoReferenced": true
+}
