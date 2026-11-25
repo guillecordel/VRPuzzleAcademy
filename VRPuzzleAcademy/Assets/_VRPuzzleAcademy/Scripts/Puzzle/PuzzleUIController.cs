@@ -18,7 +18,7 @@ namespace VRPuzzleAcademy.Puzzle
         public event Action CheckRequested;
         public event Action RestartRequested;
 
-        public void Initialize(string animalName, string subject)
+        public void Initialize(string imageName, string subject, int pieceCount)
         {
             var rect = GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
@@ -30,9 +30,9 @@ namespace VRPuzzleAcademy.Puzzle
             title = CreateText("Título", new Vector2(0f, 92f), new Vector2(830f, 50f), 30f);
             instructions = CreateText("Instrucciones", new Vector2(0f, 30f), new Vector2(830f, 70f), 24f);
             feedback = CreateText("Resultado", new Vector2(0f, -105f), new Vector2(830f, 47f), 27f);
-            title.text = $"{subject} · Puzzle de {animalName} · 6/6 piezas";
-            instructions.text = "Agarra con pinza o mando, gira y suelta cada cubo sobre una casilla.";
-            feedback.text = "Coloca las seis piezas y pulsa Comprobar.";
+            title.text = $"{subject} · Puzzle de {imageName} · {pieceCount}/{pieceCount} piezas";
+            instructions.text = "Las piezas ganadas están en la base azul. Agarra, gira y colócalas en su slot.";
+            feedback.text = $"Coloca las {pieceCount} piezas y pulsa Comprobar.";
             checkButton = CreateButton("Comprobar", "Comprobar", new Vector2(-220f, -45f));
             restartButton = CreateButton("Reiniciar", "Reiniciar", new Vector2(220f, -45f));
             checkButton.onClick.AddListener(() => CheckRequested?.Invoke());

@@ -66,8 +66,8 @@ namespace VRPuzzleAcademy.Quiz
         public void ShowQuestion(QuizSession session)
         {
             subjectLabel.text = session.Subject;
-            progressLabel.text = $"Pregunta {session.CurrentIndex + 1} de 6";
-            piecesLabel.text = $"Piezas: {session.PieceCount}/6";
+            progressLabel.text = $"Pregunta {session.CurrentIndex + 1} de {session.QuestionCount}";
+            piecesLabel.text = $"Piezas: {session.PieceCount}/{session.QuestionCount}";
             promptLabel.text = session.CurrentQuestion.prompt;
             feedbackLabel.text = "Selecciona una respuesta.";
             for (var i = 0; i < answerButtons.Length; i++)
@@ -78,21 +78,21 @@ namespace VRPuzzleAcademy.Quiz
             }
         }
 
-        public void ShowAnswerResult(int index, bool correct, string message, int pieceCount)
+        public void ShowAnswerResult(int index, bool correct, string message, int pieceCount, int questionCount)
         {
             pointerFeedback[index].ShowResult(correct);
             feedbackLabel.text = message;
-            piecesLabel.text = $"Piezas: {pieceCount}/6";
+            piecesLabel.text = $"Piezas: {pieceCount}/{questionCount}";
             if (correct)
                 foreach (var button in answerButtons) button.interactable = false;
         }
 
-        public void ShowPuzzleReady()
+        public void ShowPuzzleReady(int questionCount)
         {
             progressLabel.text = "Cuestionario completado";
             promptLabel.text = "¡Has conseguido todas las piezas!";
-            feedbackLabel.text = "Pulsa Entrar al puzzle para usar las seis piezas.";
-            piecesLabel.text = "Piezas: 6/6";
+            feedbackLabel.text = "Pulsa Entrar al puzzle para montar la imagen.";
+            piecesLabel.text = $"Piezas: {questionCount}/{questionCount}";
             foreach (var button in answerButtons) button.gameObject.SetActive(false);
             puzzleButton.gameObject.SetActive(true);
         }

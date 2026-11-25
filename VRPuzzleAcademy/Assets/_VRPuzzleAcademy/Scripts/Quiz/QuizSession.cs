@@ -47,7 +47,8 @@ namespace VRPuzzleAcademy.Quiz
 
         public int CurrentIndex { get; private set; }
         public int PieceCount => rewards.Count;
-        public bool IsComplete => CurrentIndex == QuestionsPerGame - 1 && questionResolved;
+        public int QuestionCount => bank.questions.Length;
+        public bool IsComplete => CurrentIndex == QuestionCount - 1 && questionResolved;
         public bool CanAdvance => questionResolved && !IsComplete;
         public QuizQuestion CurrentQuestion => bank.questions[CurrentIndex];
         public string Subject => bank.subject;

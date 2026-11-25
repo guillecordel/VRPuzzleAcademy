@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "selectionMode": "uniform_random_per_game",
+  "imageSources": [
+    {
+      "id": "limon",
+      "file": "Images/puzzle_limon.jpg",
+      "displayName": "Limón"
+    },
+    {
+      "id": "perro",
+      "file": "Images/puzzle_perro.jpg",
+      "displayName": "Perro"
+    }
+  ],
+  "puzzleRules": {
+    "pieceCount": "question_count_for_selected_quiz",
+    "defaultSixPieceLayout": {
+      "columns": 3,
+      "rows": 2
+    },
+    "keepSourceAspectRatio": true,
+    "useEachFragmentExactlyOnce": true
+  }
+}

@@ -6,30 +6,30 @@ namespace VRPuzzleAcademy.Puzzle
 {
     public sealed class PuzzleManager : MonoBehaviour
     {
-        [SerializeField] private string puzzleResourcePath = "Puzzles/lion";
         private PuzzleDefinition definition;
+        private PuzzleGridLayout layout;
         private PuzzleBoard board;
         private PuzzlePiece[] pieces;
+        private bool[] spawned;
         private PuzzleUIController ui;
+        private Texture2D generatedAtlas;
         private Action onRestart;
         private Action onSolved;
         private bool solved;
 
         public PuzzleBoard Board => board;
         public PuzzlePiece[] Pieces => pieces;
+        public int SpawnedPieceCount { get; private set; }
         public PuzzleDefinition Definition => definition;
-        public string PuzzleResourcePath
-        {
-            get => puzzleResourcePath;
-            set => puzzleResourcePath = value;
-        }
+        public PuzzleImageSource SelectedImage { get; private set; }
+        public bool AssemblyUIVisible => ui != null && ui.gameObject.activeSelf;
 
-        public bool Initialize(Canvas canvas, int rewardCount, string subject,
+        public bool Initialize(Canvas canvas, int pieceCount, string subject, PuzzleImageSource image,
             Action restart, Action solvedCallback, out string error)
         {
-            if (rewardCount != 6)
+            if (pieceCount <= 0)
             {
-                error = "El rompecabezas requiere seis piezas conseguidas.";
+                error = "El cuestionario no tiene preguntas para construir el puzzle.";
                 return false;
             }
             if (canvas == null || canvas.worldCamera == null)
@@ -37,44 +37,82 @@ namespace VRPuzzleAcademy.Puzzle
                 error = "Falta la cámara XR del Canvas.";
                 return false;
             }
-            if (!PuzzleAssetLoader.TryLoad(puzzleResourcePath, out definition, out var atlas, out error))
+            if (image == null)
+            {
+                error = "No se eligió una imagen para esta partida.";
                 return false;
+            }
+
+            SelectedImage = image;
+            var source = Resources.Load<Texture2D>(image.ResourcePath);
+            if (source == null)
+            {
+                error = $"No se encontró la imagen '{image.ResourcePath}'.";
+                return false;
+            }
+
+            layout = PuzzleGridLayout.Create(pieceCount);
+            definition = PuzzleDefinition.Create(image, layout);
+            if (!definition.TryValidate(out error)) return false;
+            try { generatedAtlas = PuzzleImageTiler.CreateContainedAtlas(source, layout); }
+            catch (Exception exception)
+            {
+                error = $"No se pudieron dividir los fragmentos de {image.displayName}: {exception.Message}";
+                return false;
+            }
+
             onRestart = restart;
             onSolved = solvedCallback;
-
             var cameraTransform = canvas.worldCamera.transform;
             var forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
             if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
-            var boardObject = new GameObject("Tablero 3x2", typeof(PuzzleBoard));
+            var boardObject = new GameObject("Tablero y base de piezas", typeof(PuzzleBoard));
             boardObject.transform.SetParent(transform, false);
+            var tableHeight = Mathf.Clamp(cameraTransform.position.y - .85f, .60f, .75f);
             boardObject.transform.SetPositionAndRotation(
-                cameraTransform.position + forward * .72f - Vector3.up * .48f,
+                cameraTransform.position + forward * .72f + Vector3.up * (tableHeight + .005f - cameraTransform.position.y),
                 Quaternion.LookRotation(forward, Vector3.up));
             board = boardObject.GetComponent<PuzzleBoard>();
-            board.Initialize();
-            pieces = new PuzzlePiece[6];
-            for (var i = 0; i < 6; i++)
-            {
-                var local = new Vector3(i < 3 ? -.48f : .48f, .092f,
-                    (1 - i % 3) * .18f);
-                var position = board.transform.TransformPoint(local);
-                var piece = PuzzlePieceFactory.Create(definition.pieces[i], atlas, position, transform);
-                var startPose = new CubePose((definition.pieces[i].face + 1) % 6, (i + 1) % 4);
-                piece.transform.rotation = board.transform.rotation * CubeOrientation.Rotation(startPose);
-                board.AttachPiece(piece);
-                pieces[i] = piece;
-            }
+            board.Initialize(pieceCount);
+            pieces = new PuzzlePiece[pieceCount];
+            spawned = new bool[pieceCount];
 
             var panel = new GameObject("Puzzle UI", typeof(RectTransform), typeof(Image),
                 typeof(PuzzleUIController));
             panel.transform.SetParent(canvas.transform, false);
             ui = panel.GetComponent<PuzzleUIController>();
-            ui.Initialize(definition.displayName, subject);
+            ui.Initialize(definition.displayName, subject, pieceCount);
             ui.CheckRequested += () => Check();
             ui.RestartRequested += Restart;
-            Debug.Log($"[PUZZLE] Iniciado {definition.displayName} para {subject} con seis piezas.", this);
+            panel.SetActive(false);
+            Debug.Log($"[PUZZLE] Partida seleccionada: {image.id}; {pieceCount} preguntas y slots vacíos.", this);
             error = null;
             return true;
+        }
+
+        public bool SpawnRewardPiece(int pieceNumber)
+        {
+            var index = pieceNumber - 1;
+            if (pieces == null || index < 0 || index >= pieces.Length || spawned[index] ||
+                index != SpawnedPieceCount)
+                return false;
+
+            var spec = definition.pieces[index];
+            var piece = PuzzlePieceFactory.Create(spec, generatedAtlas, layout.Cells[index], layout,
+                board.StorageSpawnPosition(index), transform, false);
+            piece.transform.rotation = board.transform.rotation * CubeOrientation.Rotation(
+                new CubePose(UnityEngine.Random.Range(0, 6), UnityEngine.Random.Range(0, 4)));
+            board.AttachPiece(piece);
+            pieces[index] = piece;
+            spawned[index] = true;
+            SpawnedPieceCount++;
+            Debug.Log($"[PUZZLE] Recompensa {pieceNumber}/{pieces.Length}: {spec.id} cae hacia la base azul.", this);
+            return true;
+        }
+
+        public void ShowAssemblyUI(bool visible)
+        {
+            if (ui != null) ui.gameObject.SetActive(visible);
         }
 
         public PuzzleCheckResult Check()
@@ -94,9 +132,12 @@ namespace VRPuzzleAcademy.Puzzle
 
         private void OnDestroy()
         {
-            if (ui == null) return;
-            if (Application.isPlaying) Destroy(ui.gameObject);
-            else DestroyImmediate(ui.gameObject);
+            if (ui != null)
+            {
+                if (Application.isPlaying) Destroy(ui.gameObject);
+                else DestroyImmediate(ui.gameObject);
+            }
+            PuzzlePieceFactory.ReleaseAtlas(generatedAtlas);
         }
     }
 }

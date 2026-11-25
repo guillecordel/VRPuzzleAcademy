@@ -13,7 +13,9 @@ namespace VRPuzzleAcademy.Puzzle
     {
         public static PuzzleCheckResult Check(PuzzleDefinition definition, PuzzleBoardState board)
         {
-            if (definition == null || board == null || board.OccupiedCount < 6)
+            if (definition == null || definition.pieces == null || board == null ||
+                board.SlotCount != definition.pieces.Length ||
+                board.OccupiedCount != definition.pieces.Length)
                 return PuzzleCheckResult.Incomplete;
             foreach (var piece in definition.pieces)
                 if (board.PieceAt(piece.slot) != piece.id)

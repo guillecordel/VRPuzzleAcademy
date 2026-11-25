@@ -60,5 +60,50 @@ namespace VRPuzzleAcademy.Tests
                 Object.Destroy(managerObject);
             }
         }
+
+        [UnityTest]
+        public IEnumerator RewardedPiece_FallsOnBlueStorageThenBecomesGrabbable()
+        {
+            var managerObject = new GameObject("XR Interaction Manager base azul");
+            var manager = managerObject.AddComponent<XRInteractionManager>();
+            var boardObject = new GameObject("Tablero y base azul prueba");
+            var board = boardObject.AddComponent<PuzzleBoard>();
+            board.Initialize(6);
+            Assert.IsTrue(PuzzleImageCatalogLoader.TryLoad("PuzzleImages/puzzles", out var catalog,
+                out var error), error);
+            var layout = PuzzleGridLayout.Create(6);
+            var definition = PuzzleDefinition.Create(catalog.Select(0), layout);
+            var atlas = PuzzleImageTiler.CreateContainedAtlas(
+                Resources.Load<Texture2D>(catalog.Select(0).ResourcePath), layout);
+            var piece = PuzzlePieceFactory.Create(definition.pieces[0], atlas, layout.Cells[0],
+                layout, board.StorageSpawnPosition(0), null, false);
+            piece.GetComponent<XRGrabInteractable>().interactionManager = manager;
+            board.AttachPiece(piece);
+            var spawn = piece.transform.position;
+            try
+            {
+                Assert.IsFalse(piece.IsGrabbable);
+                Assert.IsTrue(piece.GetComponent<Rigidbody>().useGravity);
+                Assert.IsFalse(piece.IsSnapped);
+                Assert.AreEqual(0, board.State.OccupiedCount);
+
+                for (var frame = 0; frame < 80 && !piece.HasLandedInStorage; frame++)
+                    yield return new WaitForFixedUpdate();
+
+                Assert.IsTrue(piece.HasLandedInStorage, "La pieza debe colisionar con la plataforma azul.");
+                Assert.IsTrue(piece.IsGrabbable);
+                Assert.IsTrue(piece.GetComponent<XRGrabInteractable>().enabled);
+                Assert.Less(piece.transform.position.y, spawn.y - .20f);
+                Assert.That(Vector3.Distance(piece.transform.position, board.StoragePosition(0)), Is.LessThan(.035f));
+                Assert.AreEqual(0, board.State.OccupiedCount, "Caer en almacenamiento no ocupa un slot final.");
+            }
+            finally
+            {
+                Object.Destroy(piece.gameObject);
+                Object.Destroy(boardObject);
+                Object.Destroy(managerObject);
+                PuzzlePieceFactory.ReleaseAtlas(atlas);
+            }
+        }
     }
 }

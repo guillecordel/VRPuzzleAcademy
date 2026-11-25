@@ -22,7 +22,8 @@ namespace VRPuzzleAcademy.Puzzle
         public static Vector3 FaceNormal(int index) => FaceNormals[index];
         public static Vector3 FaceUp(int index) => FaceUps[index];
 
-        public static PuzzlePiece Create(string id, Vector3 position, Transform parent = null)
+        public static PuzzlePiece Create(string id, Vector3 position, Transform parent = null,
+            bool grabbable = true)
         {
             var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
             cube.name = $"Pieza {id}";
@@ -42,6 +43,7 @@ namespace VRPuzzleAcademy.Puzzle
             grab.interactionLayers = 1;
             var piece = cube.AddComponent<PuzzlePiece>();
             piece.Initialize(id);
+            piece.SetGrabbable(grabbable);
             return piece;
         }
 
@@ -49,7 +51,25 @@ namespace VRPuzzleAcademy.Puzzle
             Vector3 position, Transform parent = null)
         {
             var piece = Create(definition.id, position, parent);
-            var mesh = CreateFaceMesh(definition.slot, definition.face);
+            var tile = new Rect(definition.slot % 3 / 3f, (1 - definition.slot / 3) / 2f,
+                1f / 3f, .5f);
+            ConfigureImage(piece, definition, atlas, tile);
+            return piece;
+        }
+
+        public static PuzzlePiece Create(PuzzlePieceDefinition definition, Texture2D atlas,
+            PuzzleGridCell cell, PuzzleGridLayout layout, Vector3 position, Transform parent,
+            bool grabbable)
+        {
+            var piece = Create(definition.id, position, parent, grabbable);
+            ConfigureImage(piece, definition, atlas, cell.UvRect(layout.Columns, layout.Rows));
+            return piece;
+        }
+
+        private static void ConfigureImage(PuzzlePiece piece, PuzzlePieceDefinition definition,
+            Texture2D atlas, Rect tile)
+        {
+            var mesh = CreateFaceMesh(tile, definition.face);
             piece.GetComponent<MeshFilter>().sharedMesh = mesh;
             var materials = new Material[6];
             for (var face = 0; face < 6; face++)
@@ -57,15 +77,15 @@ namespace VRPuzzleAcademy.Puzzle
             piece.GetComponent<MeshRenderer>().sharedMaterials = materials;
             piece.CorrectSlot = definition.slot;
             piece.CorrectFace = definition.face;
-            return piece;
+            piece.CorrectTurn = definition.turn;
         }
 
-        private static Mesh CreateFaceMesh(int slot, int imageFace)
+        private static Mesh CreateFaceMesh(Rect tile, int imageFace)
         {
             var vertices = new Vector3[24];
             var normals = new Vector3[24];
             var uv = new Vector2[24];
-            var mesh = new Mesh { name = $"Cubo fragmento {slot}" };
+            var mesh = new Mesh { name = "Cubo fragmento" };
             for (var face = 0; face < 6; face++)
             {
                 var n = FaceNormals[face] * .5f;
@@ -77,10 +97,10 @@ namespace VRPuzzleAcademy.Puzzle
                 vertices[offset + 2] = n + u + v;
                 vertices[offset + 3] = n - u + v;
                 for (var i = 0; i < 4; i++) normals[offset + i] = FaceNormals[face];
-                var minX = face == imageFace ? slot % 3 / 3f : 0f;
-                var minY = face == imageFace ? (1 - slot / 3) / 2f : 0f;
-                var maxX = face == imageFace ? minX + 1f / 3f : 1f;
-                var maxY = face == imageFace ? minY + .5f : 1f;
+                var minX = face == imageFace ? tile.xMin : 0f;
+                var minY = face == imageFace ? tile.yMin : 0f;
+                var maxX = face == imageFace ? tile.xMax : 1f;
+                var maxY = face == imageFace ? tile.yMax : 1f;
                 uv[offset] = new Vector2(minX, minY);
                 uv[offset + 1] = new Vector2(maxX, minY);
                 uv[offset + 2] = new Vector2(maxX, maxY);
@@ -121,6 +141,22 @@ namespace VRPuzzleAcademy.Puzzle
                 sideMaterials[face] = material;
             }
             return sideMaterials;
+        }
+
+        public static void ReleaseAtlas(Texture2D atlas)
+        {
+            if (atlas == null || !AtlasMaterials.TryGetValue(atlas, out var material)) return;
+            AtlasMaterials.Remove(atlas);
+            if (Application.isPlaying)
+            {
+                Object.Destroy(material);
+                Object.Destroy(atlas);
+            }
+            else
+            {
+                Object.DestroyImmediate(material);
+                Object.DestroyImmediate(atlas);
+            }
         }
     }
 }

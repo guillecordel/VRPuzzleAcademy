@@ -4,20 +4,28 @@ namespace VRPuzzleAcademy.Puzzle
 {
     public sealed class PuzzleBoardState
     {
-        private readonly string[] occupants = new string[6];
-        private readonly CubePose[] poses = new CubePose[6];
+        private readonly string[] occupants;
+        private readonly CubePose[] poses;
+
+        public PuzzleBoardState(int slotCount = 6)
+        {
+            if (slotCount <= 0) throw new ArgumentOutOfRangeException(nameof(slotCount));
+            occupants = new string[slotCount];
+            poses = new CubePose[slotCount];
+        }
 
         public int OccupiedCount { get; private set; }
+        public int SlotCount => occupants.Length;
         public string PieceAt(int slot) => occupants[slot];
         public CubePose PoseAt(int slot) => poses[slot];
 
         public bool TryPlace(string id, int slot, CubePose pose)
         {
-            if (string.IsNullOrWhiteSpace(id) || slot < 0 || slot >= 6 ||
+            if (string.IsNullOrWhiteSpace(id) || slot < 0 || slot >= occupants.Length ||
                 occupants[slot] != null || pose.Face < 0 || pose.Face >= 6 ||
                 pose.Turn < 0 || pose.Turn >= 4)
                 return false;
-            for (var i = 0; i < 6; i++)
+            for (var i = 0; i < occupants.Length; i++)
                 if (string.Equals(occupants[i], id, StringComparison.OrdinalIgnoreCase))
                     return false;
             occupants[slot] = id;
@@ -28,7 +36,7 @@ namespace VRPuzzleAcademy.Puzzle
 
         public bool Remove(string id)
         {
-            for (var i = 0; i < 6; i++)
+            for (var i = 0; i < occupants.Length; i++)
             {
                 if (!string.Equals(occupants[i], id, StringComparison.OrdinalIgnoreCase)) continue;
                 occupants[i] = null;

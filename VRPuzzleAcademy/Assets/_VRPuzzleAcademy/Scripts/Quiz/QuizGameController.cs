@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,9 +15,12 @@ namespace VRPuzzleAcademy.Quiz
     {
         [SerializeField] private string questionBankResourcePath = "QuestionBanks/interfaces_usuario";
         [SerializeField] private TMP_Text welcomeStatus;
-        [SerializeField] private string puzzleResourcePath = "Puzzles/lion";
+        [SerializeField] private string puzzleImageCatalogResourcePath = "PuzzleImages/puzzles";
 
         private QuizBank bank;
+        private PuzzleImageCatalog puzzleCatalog;
+        private PuzzleImageSource selectedPuzzleImage;
+        private readonly System.Random puzzleRandom = new System.Random();
         private readonly List<QuizBank> availableBanks = new List<QuizBank>();
         private readonly List<string> bankPaths = new List<string>();
         private int selectedBankIndex;
@@ -29,7 +33,10 @@ namespace VRPuzzleAcademy.Quiz
         private PuzzleManager puzzle;
 
         public GamePhase Phase { get; private set; } = GamePhase.Welcome;
-        public bool CanEnterPuzzle => session != null && session.IsComplete && session.PieceCount == 6;
+        public PuzzleImageSource SelectedPuzzleImage => selectedPuzzleImage;
+        public bool CanEnterPuzzle => session != null && session.IsComplete &&
+                                      session.PieceCount == session.QuestionCount && puzzle != null &&
+                                      puzzle.SpawnedPieceCount == session.QuestionCount;
 
         private void Awake()
         {
@@ -38,6 +45,12 @@ namespace VRPuzzleAcademy.Quiz
                 GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>() == null)
             {
                 ReportError("El Canvas XR del cuestionario no está configurado.");
+                return;
+            }
+
+            if (!PuzzleImageCatalogLoader.TryLoad(puzzleImageCatalogResourcePath, out puzzleCatalog, out var catalogError))
+            {
+                ReportError(catalogError);
                 return;
             }
 
@@ -85,7 +98,7 @@ namespace VRPuzzleAcademy.Quiz
             questionBankResourcePath = bankPaths[index];
             bank = availableBanks[index];
             rewards = new PieceRewardLedger();
-            rewards.PieceAwarded += number => Debug.Log($"[QUIZ] Pieza {number}/6 concedida.", this);
+            rewards.PieceAwarded += number => Debug.Log($"[QUIZ] Pieza {number}/{bank.questions.Length} concedida.", this);
             session = new QuizSession(bank, rewards);
             bankLabel.text = $"Asignatura: {bank.subject}";
         }
@@ -144,6 +157,7 @@ namespace VRPuzzleAcademy.Quiz
             }
             if (Phase != GamePhase.Welcome)
                 return false;
+            if (!CreatePuzzleStage()) return false;
 
             foreach (var item in welcomeItems) item.SetActive(false);
             Phase = GamePhase.Quiz;
@@ -163,7 +177,13 @@ namespace VRPuzzleAcademy.Quiz
                 StopCoroutine(advanceCoroutine);
                 advanceCoroutine = null;
             }
+            DestroyPuzzleStage();
             session.Reset();
+            if (!CreatePuzzleStage())
+            {
+                view.ShowPuzzleError("No se pudo preparar una nueva partida.");
+                return;
+            }
             Phase = GamePhase.Quiz;
             view.EnableAnswers();
             view.ShowQuestion(session);
@@ -172,20 +192,14 @@ namespace VRPuzzleAcademy.Quiz
 
         public bool EnterPuzzle()
         {
-            if (Phase != GamePhase.Puzzle || !CanEnterPuzzle || puzzle != null)
-                return false;
-            var stage = new GameObject("Puzzle Stage", typeof(PuzzleManager));
-            puzzle = stage.GetComponent<PuzzleManager>();
-            puzzle.PuzzleResourcePath = puzzleResourcePath;
-            if (!puzzle.Initialize(GetComponent<Canvas>(), session.PieceCount, session.Subject,
-                RestartGame, OnPuzzleSolved, out var error))
-            {
-                DestroyPuzzleObject(stage);
-                puzzle = null;
-                view.ShowPuzzleError(error);
-                Debug.LogError($"[PUZZLE] {error}", this);
-                return false;
-            }
+            if (Phase != GamePhase.Puzzle || !CanEnterPuzzle) return false;
+            return EnterPuzzleAssembly();
+        }
+
+        private bool EnterPuzzleAssembly()
+        {
+            if (puzzle == null || !CanEnterPuzzle || puzzle.AssemblyUIVisible) return false;
+            puzzle.ShowAssemblyUI(true);
             view.gameObject.SetActive(false);
             return true;
         }
@@ -199,10 +213,7 @@ namespace VRPuzzleAcademy.Quiz
                 advanceCoroutine = null;
             }
             if (puzzle != null)
-            {
-                DestroyPuzzleObject(puzzle.gameObject);
-                puzzle = null;
-            }
+                DestroyPuzzleStage();
             session.Reset();
             Phase = GamePhase.Welcome;
             view.gameObject.SetActive(false);
@@ -216,11 +227,51 @@ namespace VRPuzzleAcademy.Quiz
             Debug.Log("[PUZZLE] Puzzle Resuelto.", this);
         }
 
+        private bool CreatePuzzleStage()
+        {
+            if (puzzleCatalog == null || puzzleCatalog.imageSources == null || puzzleCatalog.imageSources.Length == 0)
+            {
+                view?.ShowPuzzleError("No hay imágenes válidas para una partida nueva.");
+                return false;
+            }
+            selectedPuzzleImage = puzzleCatalog.SelectRandom(puzzleRandom);
+            var stage = new GameObject("Puzzle Stage", typeof(PuzzleManager));
+            puzzle = stage.GetComponent<PuzzleManager>();
+            if (!puzzle.Initialize(GetComponent<Canvas>(), session.QuestionCount, session.Subject,
+                selectedPuzzleImage, RestartGame, OnPuzzleSolved, out var error))
+            {
+                Debug.LogError($"[PUZZLE] {error}", this);
+                DestroyPuzzleObject(stage);
+                puzzle = null;
+                return false;
+            }
+            rewards.PieceAwarded += OnPieceAwarded;
+            Debug.Log($"[PUZZLE] Imagen fijada para esta partida: {selectedPuzzleImage.id}.", this);
+            return true;
+        }
+
+        private void OnPieceAwarded(int pieceNumber)
+        {
+            if (puzzle == null || !puzzle.SpawnRewardPiece(pieceNumber))
+                Debug.LogError($"[PUZZLE] No se pudo materializar la recompensa {pieceNumber}.", this);
+        }
+
+        private void DestroyPuzzleStage()
+        {
+            if (rewards != null) rewards.PieceAwarded -= OnPieceAwarded;
+            if (puzzle == null) return;
+            DestroyPuzzleObject(puzzle.gameObject);
+            puzzle = null;
+            selectedPuzzleImage = null;
+        }
+
         private static void DestroyPuzzleObject(GameObject gameObject)
         {
             if (Application.isPlaying) Destroy(gameObject);
             else DestroyImmediate(gameObject);
         }
+
+        private void OnDestroy() => DestroyPuzzleStage();
 
         private void SubmitAnswer(int answerIndex)
         {
@@ -229,7 +280,8 @@ namespace VRPuzzleAcademy.Quiz
             var result = session.Submit(answerIndex);
             if (result == AnswerResult.Incorrect)
             {
-                view.ShowAnswerResult(answerIndex, false, "Incorrecto. Inténtalo de nuevo.", session.PieceCount);
+                view.ShowAnswerResult(answerIndex, false, "Incorrecto. Inténtalo de nuevo.",
+                    session.PieceCount, session.QuestionCount);
                 Debug.Log($"[QUIZ] Respuesta incorrecta en pregunta {session.CurrentIndex + 1}.", this);
             }
             else if (result == AnswerResult.Correct)
@@ -237,12 +289,12 @@ namespace VRPuzzleAcademy.Quiz
                 var explanation = session.CurrentQuestion.explanation;
                 view.ShowAnswerResult(answerIndex, true,
                     string.IsNullOrWhiteSpace(explanation) ? "¡Correcto! Has conseguido una pieza." : $"¡Correcto! {explanation}",
-                    session.PieceCount);
-                Debug.Log($"[QUIZ] Respuesta correcta en pregunta {session.CurrentIndex + 1}; piezas {session.PieceCount}/6.", this);
+                    session.PieceCount, session.QuestionCount);
+                Debug.Log($"[QUIZ] Respuesta correcta en pregunta {session.CurrentIndex + 1}; piezas {session.PieceCount}/{session.QuestionCount}.", this);
                 if (session.IsComplete)
                 {
                     Phase = GamePhase.Puzzle;
-                    view.ShowPuzzleReady();
+                    view.ShowPuzzleReady(session.QuestionCount);
                 }
                 else
                     advanceCoroutine = StartCoroutine(AdvanceAfterFeedback());
