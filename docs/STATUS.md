@@ -15,6 +15,9 @@
 - M4.2: definición JSON de seis piezas y león provisional propio, con un
   fragmento de atlas asignado a una cara de cada cubo. Unity compiló y
   ejecutó 15/15 EditMode en la copia aislada; tablero e integración pendientes.
+- M4.3/M4.4: tablero 3×2 con snap discreto y validador por ID, cara y giro;
+  18/18 y 19/19 EditMode respectivamente en copia aislada. Falta integración
+  con M3, APK y prueba de manipulación física.
 
 ## M3 en desarrollo (2026-11-25)
 

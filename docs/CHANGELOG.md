@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-11-25 — M4.3/M4.4: tablero y validación
+
+- Añadido tablero horizontal 3×2 con mesa, seis casillas, colores de estado,
+  rechazo de ocupación doble, retirada y snap tras soltar.
+- Cuantización de 24 orientaciones de cubo; el snap conserva la cara elegida.
+  El validador distingue puzzle incompleto, posición, cara, giro y solución.
+- Unity 6000.3.27f2 ejecutó 18/18 y 19/19 pruebas EditMode por etapa.
+
 ## 2026-11-25 — M4.2: seis caras y arte provisional
 
 - Añadida definición JSON del león con seis IDs, posiciones y caras únicas;

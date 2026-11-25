@@ -22,3 +22,13 @@ La organización espacial y manipulación de las seis piezas queda para M4.3.
 M4.3: tablero y snap; M4.4: solución;
 M4.5: transición desde el cuestionario; M4.6: pruebas finales y APK.
 Cada etapa requiere compilación y pruebas antes de pasar a la siguiente.
+
+## M4.3 y M4.4 — Verificación automatizada
+
+- M4.3: tablero 3×2 con casillas ocupadas/libres, rechazo de duplicados,
+  retirada/recolocación y snap que conserva cara/giro. Unity ejecutó
+  18/18 EditMode (`/tmp/vrpa-m4-stage3-tests.xml`).
+- M4.4: solución compara seis IDs, cara y cuarto de vuelta discretos;
+  prueba puzzle incompleto, posición/cara/giro incorrectos y correcto.
+  Unity ejecutó 19/19 EditMode (`/tmp/vrpa-m4-stage4-tests.xml`).
+- La estabilidad física del snap y agarre tras recolocar requieren Quest 2.
