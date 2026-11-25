@@ -1,0 +1,47 @@
+{
+  "subject": "Accesibilidad de Interfaces",
+  "questions": [
+    {
+      "id": "acc-01",
+      "prompt": "¿Por qué no conviene comunicar un error solo mediante color?",
+      "answers": ["Porque el color aumenta el consumo", "Porque algunas personas no distinguen esa señal", "Porque el texto no puede usarse en pantallas", "Porque todos los colores significan lo mismo"],
+      "correctIndex": 1,
+      "explanation": "Combinar color con texto o iconos ayuda a percibir y entender el mensaje."
+    },
+    {
+      "id": "acc-02",
+      "prompt": "¿Qué aporta un texto alternativo a una imagen informativa?",
+      "answers": ["Una descripción utilizable por tecnologías de apoyo", "Una animación adicional", "Un tamaño de archivo mayor", "Un bloqueo de la navegación"],
+      "correctIndex": 0,
+      "explanation": "El texto alternativo comunica la información de la imagen cuando no puede verse."
+    },
+    {
+      "id": "acc-03",
+      "prompt": "¿Qué facilita el uso de una interfaz sin ratón?",
+      "answers": ["Eliminar el indicador de foco", "Exigir gestos complejos", "Permitir navegación y activación con teclado", "Ocultar controles interactivos"],
+      "correctIndex": 2,
+      "explanation": "El teclado ofrece una vía de interacción alternativa al puntero."
+    },
+    {
+      "id": "acc-04",
+      "prompt": "¿Qué ayuda a leer texto sobre un fondo?",
+      "answers": ["Usar siempre letras muy finas", "Reducir la separación hasta solapar letras", "Animar todo el texto continuamente", "Mantener contraste suficiente entre texto y fondo"],
+      "correctIndex": 3,
+      "explanation": "Un contraste adecuado facilita distinguir el texto del fondo."
+    },
+    {
+      "id": "acc-05",
+      "prompt": "¿Para qué sirve un indicador de foco visible?",
+      "answers": ["Para mostrar qué control recibirá la siguiente acción", "Para esconder las opciones disponibles", "Para cerrar la aplicación", "Para cambiar la respuesta correcta"],
+      "correctIndex": 0,
+      "explanation": "El foco visible permite orientarse al navegar con teclado o controles equivalentes."
+    },
+    {
+      "id": "acc-06",
+      "prompt": "¿Qué alternativa ayuda a comprender un vídeo sin escuchar el audio?",
+      "answers": ["Quitar los controles de reproducción", "Ofrecer subtítulos sincronizados", "Aumentar la velocidad automáticamente", "Repetirlo sin pausa"],
+      "correctIndex": 1,
+      "explanation": "Los subtítulos comunican el diálogo y los sonidos relevantes."
+    }
+  ]
+}

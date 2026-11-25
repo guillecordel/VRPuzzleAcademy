@@ -1,0 +1,47 @@
+{
+  "subject": "Interfaces de Usuario",
+  "questions": [
+    {
+      "id": "iu-01",
+      "prompt": "¿Qué describe mejor la usabilidad de una interfaz?",
+      "answers": ["Que permita alcanzar objetivos con eficacia, eficiencia y satisfacción", "Que utilice siempre colores brillantes", "Que tenga el mayor número posible de funciones", "Que funcione solo con teclado"],
+      "correctIndex": 0,
+      "explanation": "La usabilidad considera el logro de objetivos, el esfuerzo necesario y la satisfacción en un contexto de uso."
+    },
+    {
+      "id": "iu-02",
+      "prompt": "¿Para qué sirve el feedback inmediato tras pulsar un botón?",
+      "answers": ["Para ocultar el estado del sistema", "Para indicar que la acción se ha registrado", "Para reducir el tamaño del botón", "Para impedir que el usuario corrija errores"],
+      "correctIndex": 1,
+      "explanation": "El feedback confirma la acción y ayuda a entender el estado actual del sistema."
+    },
+    {
+      "id": "iu-03",
+      "prompt": "¿Qué mejora la accesibilidad de un botón en realidad virtual?",
+      "answers": ["Ponerlo fuera del alcance de la mano", "Usar únicamente señales de color", "Ofrecer un área de toque amplia y texto legible", "Reducir al mínimo el contraste"],
+      "correctIndex": 2,
+      "explanation": "Un objetivo amplio, legible y cercano facilita la selección y reduce errores de interacción."
+    },
+    {
+      "id": "iu-04",
+      "prompt": "¿Qué significa consistencia en una interfaz?",
+      "answers": ["Cambiar la posición de los controles en cada pantalla", "Eliminar todas las etiquetas", "Usar gestos distintos para acciones equivalentes", "Mantener patrones similares para acciones similares"],
+      "correctIndex": 3,
+      "explanation": "La consistencia permite reutilizar lo aprendido y anticipar el comportamiento de los controles."
+    },
+    {
+      "id": "iu-05",
+      "prompt": "¿Qué principio ayuda a prevenir errores de usuario?",
+      "answers": ["Desactivar opciones imposibles y explicar restricciones", "Mostrar errores solo después de perder datos", "Ocultar las consecuencias de cada acción", "Exigir memorizar instrucciones extensas"],
+      "correctIndex": 0,
+      "explanation": "Las restricciones visibles y las opciones válidas ayudan a evitar acciones equivocadas."
+    },
+    {
+      "id": "iu-06",
+      "prompt": "En una prueba de usabilidad, ¿qué se observa principalmente?",
+      "answers": ["Solo la velocidad del procesador", "Cómo personas reales completan tareas con la interfaz", "Únicamente el aspecto del código fuente", "Solo el número de pantallas"],
+      "correctIndex": 1,
+      "explanation": "La observación de tareas revela dificultades, errores y oportunidades de mejora."
+    }
+  ]
+}
