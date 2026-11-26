@@ -8,7 +8,7 @@ using VRPuzzleAcademy.Puzzle;
 
 namespace VRPuzzleAcademy.Quiz
 {
-    public enum GamePhase { Welcome, Quiz, Puzzle, Victory, GameOver }
+    public enum GamePhase { Welcome, Quiz, PuzzleAssembly, PuzzleSolved, GameOver }
 
     [RequireComponent(typeof(Canvas))]
     public sealed class QuizGameController : MonoBehaviour
@@ -192,7 +192,7 @@ namespace VRPuzzleAcademy.Quiz
 
         public bool EnterPuzzle()
         {
-            if (Phase != GamePhase.Puzzle || !CanEnterPuzzle) return false;
+            if (Phase != GamePhase.Quiz || !CanEnterPuzzle) return false;
             return EnterPuzzleAssembly();
         }
 
@@ -201,6 +201,7 @@ namespace VRPuzzleAcademy.Quiz
             if (puzzle == null || !CanEnterPuzzle || puzzle.AssemblyUIVisible) return false;
             puzzle.ShowAssemblyUI(true);
             view.gameObject.SetActive(false);
+            Phase = GamePhase.PuzzleAssembly;
             return true;
         }
 
@@ -223,7 +224,7 @@ namespace VRPuzzleAcademy.Quiz
 
         private void OnPuzzleSolved()
         {
-            Phase = GamePhase.Victory;
+            Phase = GamePhase.PuzzleSolved;
             Debug.Log("[PUZZLE] Puzzle Resuelto.", this);
         }
 
@@ -293,7 +294,6 @@ namespace VRPuzzleAcademy.Quiz
                 Debug.Log($"[QUIZ] Respuesta correcta en pregunta {session.CurrentIndex + 1}; piezas {session.PieceCount}/{session.QuestionCount}.", this);
                 if (session.IsComplete)
                 {
-                    Phase = GamePhase.Puzzle;
                     view.ShowPuzzleReady(session.QuestionCount);
                 }
                 else

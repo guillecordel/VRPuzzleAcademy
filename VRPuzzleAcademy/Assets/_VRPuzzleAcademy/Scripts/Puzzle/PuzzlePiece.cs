@@ -76,8 +76,7 @@ namespace VRPuzzleAcademy.Puzzle
                 body.linearVelocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
             }
-            SetGrabbable(true);
-            Debug.Log($"[PUZZLE] {pieceId} aterrizó en la base azul y está disponible para agarrar.", this);
+            Debug.Log($"[PUZZLE] {pieceId} aterrizó en la base azul; espera al montaje para habilitar el agarre.", this);
         }
 
         private void LateUpdate()

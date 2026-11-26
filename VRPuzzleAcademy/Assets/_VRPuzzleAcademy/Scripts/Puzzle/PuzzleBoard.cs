@@ -15,6 +15,14 @@ namespace VRPuzzleAcademy.Puzzle
         private PuzzlePiece selectedPiece;
         private bool initialized;
         private static Material markerMaterial;
+        public bool AssemblyVisible { get; private set; }
+
+        public void SetAssemblyVisible(bool visible)
+        {
+            AssemblyVisible = visible;
+            foreach (var marker in markers)
+                if (marker != null) marker.enabled = visible;
+        }
 
         public PuzzleBoardState State => state;
         public PuzzleGridLayout Layout { get; private set; }
@@ -91,6 +99,7 @@ namespace VRPuzzleAcademy.Puzzle
                 slotTargets[i] = target;
                 UpdateMarker(i);
             }
+            SetAssemblyVisible(false);
         }
 
         public void AttachPiece(PuzzlePiece piece)
@@ -161,7 +170,7 @@ namespace VRPuzzleAcademy.Puzzle
         private static void SetColor(Renderer renderer, Color color)
         {
             if (markerMaterial == null)
-                markerMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                markerMaterial = PuzzleMaterialLibrary.Create("Marcadores del puzzle");
             renderer.sharedMaterial = markerMaterial;
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", color);

@@ -2,15 +2,36 @@ using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VRPuzzleAcademy.Puzzle;
+using VRPuzzleAcademy.Quiz;
 
 namespace VRPuzzleAcademy.Tests
 {
     public sealed class PuzzleGrabPlayModeTests
     {
+        [UnityTest]
+        public IEnumerator MainScene_StartButton_EntersQuizWithoutAnyPhysicalPiece()
+        {
+            SceneManager.LoadScene("MainScene");
+            yield return null;
+            var button = GameObject.Find("Start Button").GetComponent<Button>();
+            var controller = GameObject.Find("Welcome Panel").GetComponent<QuizGameController>();
+            Assert.AreEqual(GamePhase.Welcome, controller.Phase);
+            Assert.AreEqual(0, Object.FindObjectsByType<PuzzlePiece>(FindObjectsSortMode.None).Length);
+            button.onClick.Invoke();
+            Assert.AreEqual(GamePhase.Quiz, controller.Phase);
+            var stage = GameObject.Find("Puzzle Stage").GetComponent<PuzzleManager>();
+            Assert.AreEqual(0, stage.SpawnedPieceCount);
+            Assert.AreEqual(0, Object.FindObjectsByType<PuzzlePiece>(FindObjectsSortMode.None).Length);
+            Assert.AreEqual(0, stage.Board.State.OccupiedCount);
+            Assert.IsFalse(stage.Board.AssemblyVisible);
+        }
+
         [UnityTest]
         public IEnumerator DirectInteractor_GrabAndRelease_SnapsPiece()
         {
@@ -62,7 +83,7 @@ namespace VRPuzzleAcademy.Tests
         }
 
         [UnityTest]
-        public IEnumerator RewardedPiece_FallsOnBlueStorageThenBecomesGrabbable()
+        public IEnumerator RewardedPiece_FallsOnBlueStorageButCannotBeGrabbedDuringQuiz()
         {
             var managerObject = new GameObject("XR Interaction Manager base azul");
             var manager = managerObject.AddComponent<XRInteractionManager>();
@@ -91,11 +112,13 @@ namespace VRPuzzleAcademy.Tests
                     yield return new WaitForFixedUpdate();
 
                 Assert.IsTrue(piece.HasLandedInStorage, "La pieza debe colisionar con la plataforma azul.");
-                Assert.IsTrue(piece.IsGrabbable);
-                Assert.IsTrue(piece.GetComponent<XRGrabInteractable>().enabled);
+                Assert.IsFalse(piece.IsGrabbable);
+                Assert.IsFalse(piece.GetComponent<XRGrabInteractable>().enabled);
                 Assert.Less(piece.transform.position.y, spawn.y - .20f);
                 Assert.That(Vector3.Distance(piece.transform.position, board.StoragePosition(0)), Is.LessThan(.035f));
                 Assert.AreEqual(0, board.State.OccupiedCount, "Caer en almacenamiento no ocupa un slot final.");
+                piece.SetGrabbable(true);
+                Assert.IsTrue(piece.IsGrabbable, "El montaje debe permitir habilitar el agarre tras el cuestionario.");
             }
             finally
             {

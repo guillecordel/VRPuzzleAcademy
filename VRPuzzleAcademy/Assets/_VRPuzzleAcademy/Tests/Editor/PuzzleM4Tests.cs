@@ -360,6 +360,8 @@ namespace VRPuzzleAcademy.Tests
             Assert.IsNotNull(controller.SelectedPuzzleImage);
             Assert.AreEqual(0, stage.SpawnedPieceCount);
             Assert.AreEqual(0, stage.Board.State.OccupiedCount);
+            Assert.IsFalse(stage.Board.AssemblyVisible);
+            Assert.AreEqual(GamePhase.Quiz, controller.Phase);
             Assert.AreEqual(6, stage.Pieces.Length);
             Assert.IsTrue(System.Array.TrueForAll(stage.Pieces, piece => piece == null));
             Assert.IsNotNull(stage.Board.StorageArea.GetComponent<Collider>());
@@ -380,7 +382,7 @@ namespace VRPuzzleAcademy.Tests
             Assert.IsFalse(controller.CanEnterPuzzle);
             typeof(QuizGameController).GetMethod("SubmitAnswer", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(controller, new object[] { session.CurrentQuestion.correctIndex });
-            Assert.AreEqual(GamePhase.Puzzle, controller.Phase);
+            Assert.AreEqual(GamePhase.Quiz, controller.Phase);
             Assert.AreEqual(6, session.PieceCount);
             Assert.AreEqual(6, stage.SpawnedPieceCount);
             Assert.AreEqual(0, stage.Board.State.OccupiedCount);
@@ -389,6 +391,9 @@ namespace VRPuzzleAcademy.Tests
             Assert.IsTrue(controller.CanEnterPuzzle);
             Assert.IsTrue(canvas.transform.Find("Quiz Panel").GetComponent<QuizView>().PuzzleButton.interactable);
             Assert.IsTrue(controller.EnterPuzzle());
+            Assert.AreEqual(GamePhase.PuzzleAssembly, controller.Phase);
+            Assert.IsTrue(stage.Board.AssemblyVisible);
+            Assert.IsTrue(System.Array.TrueForAll(stage.Pieces, piece => piece.IsGrabbable));
             Assert.IsFalse(controller.EnterPuzzle());
             Assert.AreEqual(6, stage.Pieces.Length);
             Assert.AreEqual(6, stage.Definition.pieces.Length);
@@ -396,8 +401,76 @@ namespace VRPuzzleAcademy.Tests
             Assert.AreEqual(PuzzleCheckResult.Incomplete, stage.Check());
             controller.RestartGame();
             Assert.AreEqual(GamePhase.Welcome, controller.Phase);
+            Assert.IsNull(GameObject.Find("Puzzle Stage"));
             Assert.AreEqual(0, session.PieceCount);
             Assert.IsFalse(controller.CanEnterPuzzle);
+        }
+
+        [Test]
+        public void StartButton_Click_OpensQuizWithoutSpawningPieces()
+        {
+            EditorSceneManager.OpenScene("Assets/_VRPuzzleAcademy/Scenes/MainScene.unity", OpenSceneMode.Single);
+            var canvas = GameObject.Find("Welcome Panel").GetComponent<Canvas>();
+            var controller = canvas.GetComponent<QuizGameController>();
+            typeof(QuizGameController).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(controller, null);
+            var button = GameObject.Find("Start Button").GetComponent<Button>();
+            Assert.AreEqual(1, button.onClick.GetPersistentEventCount());
+            Assert.AreEqual("Activate", button.onClick.GetPersistentMethodName(0));
+            var welcome = button.GetComponent("WelcomeButton");
+            Assert.IsNotNull(welcome);
+            welcome.GetType().GetMethod("Activate").Invoke(welcome, null);
+            Assert.AreEqual(GamePhase.Quiz, controller.Phase);
+            Assert.IsTrue(canvas.transform.Find("Quiz Panel").gameObject.activeSelf);
+            var stage = GameObject.Find("Puzzle Stage").GetComponent<PuzzleManager>();
+            Assert.AreEqual(0, stage.SpawnedPieceCount);
+            Assert.AreEqual(0, stage.Board.State.OccupiedCount);
+            Assert.IsFalse(stage.Board.AssemblyVisible);
+            Assert.IsTrue(System.Array.TrueForAll(stage.Pieces, piece => piece == null));
+        }
+
+        [Test]
+        public void PuzzleSurface_IsPackagedAsUrpUnlitResource()
+        {
+            var material = Resources.Load<Material>(PuzzleMaterialLibrary.ResourcePath);
+            Assert.IsNotNull(material);
+            Assert.IsNotNull(material.shader);
+            Assert.AreEqual("Universal Render Pipeline/Unlit", material.shader.name);
+            Assert.IsTrue(material.shader.isSupported);
+            Assert.IsTrue(material.HasProperty("_BaseMap"));
+            Assert.IsTrue(material.HasProperty("_BaseColor"));
+        }
+
+        [Test]
+        public void BothPuzzleImages_AreAssignedToTheCorrectThreeDimensionalPieceFace()
+        {
+            Assert.IsTrue(PuzzleImageCatalogLoader.TryLoad("PuzzleImages/puzzles", out var catalog,
+                out var error), error);
+            var layout = PuzzleGridLayout.Create(6);
+            foreach (var image in catalog.imageSources)
+            {
+                var source = Resources.Load<Texture2D>(image.ResourcePath);
+                var atlas = PuzzleImageTiler.CreateContainedAtlas(source, layout);
+                var definition = PuzzleDefinition.Create(image, layout);
+                try
+                {
+                    foreach (var spec in definition.pieces)
+                    {
+                        var piece = PuzzlePieceFactory.Create(spec, atlas, layout.Cells[spec.slot],
+                            layout, Vector3.zero, null, false);
+                        try
+                        {
+                            var renderer = piece.GetComponent<MeshRenderer>();
+                            Assert.AreSame(atlas, renderer.sharedMaterials[spec.face].GetTexture("_BaseMap"));
+                            Assert.AreEqual("Universal Render Pipeline/Unlit",
+                                renderer.sharedMaterials[spec.face].shader.name);
+                            Assert.IsFalse(piece.IsGrabbable);
+                        }
+                        finally { Object.DestroyImmediate(piece.gameObject); }
+                    }
+                }
+                finally { PuzzlePieceFactory.ReleaseAtlas(atlas); }
+            }
         }
 
         [Test]

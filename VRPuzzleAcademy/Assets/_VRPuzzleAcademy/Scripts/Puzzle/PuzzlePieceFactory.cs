@@ -122,8 +122,7 @@ namespace VRPuzzleAcademy.Puzzle
         private static Material GetAtlasMaterial(Texture2D atlas)
         {
             if (AtlasMaterials.TryGetValue(atlas, out var material)) return material;
-            material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            material.name = "Ilustración del puzzle";
+            material = PuzzleMaterialLibrary.Create("Ilustración del puzzle");
             material.SetTexture("_BaseMap", atlas);
             AtlasMaterials.Add(atlas, material);
             return material;
@@ -135,8 +134,7 @@ namespace VRPuzzleAcademy.Puzzle
             sideMaterials = new Material[6];
             for (var face = 0; face < 6; face++)
             {
-                var material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-                material.name = $"Cara lateral {face}";
+                var material = PuzzleMaterialLibrary.Create($"Cara lateral {face}");
                 material.SetColor("_BaseColor", SideColors[face]);
                 sideMaterials[face] = material;
             }
