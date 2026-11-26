@@ -1,6 +1,34 @@
 # Estado del proyecto
 
-## M4.1 correctivo — APK para validación física pendiente (2026-11-26)
+## M4 recuperación tras prueba física fallida de v0.4.1 (2026-11-26)
+
+- El usuario probó v0.4.1 en Quest 2: Comenzar no mostraba correctamente el
+  cuestionario, se veían seis objetos de golpe y en magenta, y no había
+  desbloqueo observable por acierto. **M4 no está aceptado**. M3/v0.3 conserva
+  su validación física como referencia.
+- Diagnóstico del código: `StartQuiz` inicializaba `PuzzleBoard`, cuyos seis
+  marcadores eran cubos visibles antes de cualquier acierto. El material se
+  creaba con `Shader.Find` en tiempo de ejecución; el shader URP Unlit no
+  figuraba como dependencia en la caché del build v0.4.1, aunque Limón y Perro
+  sí figuraban. El agarre se habilitaba al tocar la base, incluso en QUIZ.
+- Corrección: marcadores ocultos hasta PUZZLE_ASSEMBLY, material URP Unlit
+  persistente en `Resources/PuzzleImages/PuzzleSurface`, agarre deshabilitado
+  durante QUIZ y habilitado al entrar al montaje. El estado permanece QUIZ
+  hasta pulsar Entrar al puzzle; las piezas solo nacen del evento de premio.
+- Verificación en copia aislada Unity 6000.3.27f2: **37/37 EditMode**
+  (`/tmp/vrpa-m4-recovery-final-editmode.xml`) y **3/3 PlayMode**
+  (`/tmp/vrpa-m4-recovery-playmode.xml`), sin fallos ni omisiones. PlayMode invocó el OnClick real
+  de Comenzar y comprobó que no aparecen piezas antes del primer acierto.
+- Build v0.4.2 terminado (`Build Finished, Result: Success`). APK:
+  `VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.4.2-m4-recovery.apk`
+  (49 MB), SHA-256 `5507a7791fa54478995eee5ddfd2a3cdf48b5d389b1471c1f46fb6784cca3574`.
+  `aapt` confirma package `com.vrpuzzleacademy.game`, versión 0.4.2/código 6,
+  ARM64, min SDK 32/target 34, permisos OpenXR y manos; `apksigner` confirma
+  firma válida y el mismo certificado que v0.4.1. El build incluye las dos
+  texturas, el material persistente y variantes URP Unlit para GLES3/Vulkan.
+  El render real, pinza y snap en Quest 2 siguen pendientes de prueba física.
+
+## Histórico M4.1 — v0.4.1 rechazado en prueba física (2026-11-26)
 
 - Diagnóstico del v0.4 físico: `PuzzleManager.Initialize` creaba los seis cubos
   al entrar al puzzle y los situaba junto al tablero; por eso aparecían juntos

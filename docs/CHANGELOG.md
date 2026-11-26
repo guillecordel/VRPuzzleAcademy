@@ -1,5 +1,26 @@
 # Registro de cambios
 
+## 2026-11-26 — M4.2: recuperación de flujo y material tras prueba física
+
+- Registrada regresión observada por el usuario en Quest 2 con v0.4.1; M4
+  continúa sin aceptación física. El APK M3 v0.3 permanece como referencia.
+- Los seis marcadores cúbicos del tablero permanecen ocultos hasta montaje;
+  Comenzar abre QUIZ con cero piezas. Cada acierto único mantiene un único
+  spawn; una respuesta incorrecta no emite recompensa.
+- `XRGrabInteractable` sigue deshabilitado al aterrizar en la base azul y se
+  habilita para las N piezas al entrar en PUZZLE_ASSEMBLY.
+- Material URP Unlit referenciado como recurso persistente para evitar la
+  búsqueda dinámica de un shader eliminado del build. Limón y Perro siguen
+  siendo las únicas fuentes de imagen.
+- En copia aislada, Unity compiló y ejecutó la pasada final **37/37 EditMode**
+  y **3/3 PlayMode**. PlayMode cubre el clic persistente Runtime Only de Start.
+- Build Android v0.4.2: `Build Finished, Result: Success`;
+  `Builds/Android/VRPuzzleAcademy-Quest2-v0.4.2-m4-recovery.apk`.
+  Package `com.vrpuzzleacademy.game`, versión 0.4.2/código 6, ARM64/IL2CPP,
+  OpenXR/Hand Tracking. SHA-256:
+  `5507a7791fa54478995eee5ddfd2a3cdf48b5d389b1471c1f46fb6784cca3574`.
+  La firma coincide con v0.4.1; aceptación Quest 2 pendiente.
+
 ## 2026-11-26 — M4.1: aparición progresiva, almacén e imágenes de usuario
 
 - La causa del fallo físico del APK v0.4 era la creación de las seis piezas al

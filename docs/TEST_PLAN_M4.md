@@ -1,6 +1,33 @@
 # Plan de pruebas M4 — Rompecabezas 3D
 
-## Corrección M4.1 — prueba física requerida en Quest 2 (2026-11-26)
+## Recuperación v0.4.2 tras fallo físico de v0.4.1
+
+El usuario confirmó en Quest 2 que v0.4.1 no iniciaba correctamente el quiz,
+mostraba seis objetos magenta al comenzar y no hacía observable una pieza por
+acierto. Esta versión no valida M4.
+
+- Automatizado en copia aislada Unity 6000.3.27f2: **37/37 EditMode**
+  (`/tmp/vrpa-m4-recovery-final-editmode.xml`) y **3/3 PlayMode**
+  (`/tmp/vrpa-m4-recovery-playmode.xml`). La prueba PlayMode pulsa el listener
+  persistente de Start, verifica QUIZ y cero objetos PuzzlePiece. Otra deja
+  caer una pieza y verifica que sigue sin agarre durante QUIZ.
+- Confirmar en Quest 2: WELCOME sin piezas; Comenzar muestra primera pregunta
+  de la asignatura elegida; fallo no genera pieza; primer y segundo acierto
+  generan una y dos piezas separadas; ambas caen sobre base azul y no pueden
+  agarrarse durante el quiz; tras N aciertos, Entrar al puzzle habilita agarre
+  individual y presenta slots vacíos.
+- Confirmar visualmente el material: base azul, caras con fragmentos reales
+  de Limón o Perro, ninguna superficie magenta; cambiar de partida para ver
+  ambas imágenes posibles y constatar que cada partida conserva su elección.
+- Confirmar snap manual correcto, giro recuperable, solución incompleta o
+  incorrecta y resuelta; reinicio vuelve a WELCOME sin cubos anteriores.
+- **Resultado físico de v0.4.2: pendiente.** La compilación o PlayMode no
+  validan el renderizado real del visor ni el gesto de pinza.
+- APK de prueba: `VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.4.2-m4-recovery.apk`.
+  Instalar con `adb install -r VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.4.2-m4-recovery.apk`
+  después de comprobar `adb devices -l` y autorizar USB en Quest 2.
+
+## Histórico M4.1 — APK v0.4.1 rechazado en Quest 2 (2026-11-26)
 
 La prueba de v0.4 encontró que las seis piezas aparecían agrupadas y el tablero
 parecía montado. En la corrección, la mesa y sus slots se crean vacíos al

@@ -1,5 +1,24 @@
 # Incidencias conocidas
 
+## K-022 — Regresión física del APK v0.4.1: quiz y materiales M4
+
+- Fecha: 2026-11-26. Fase: M4. Severidad: crítica para la experiencia.
+- Reproducción: instalar v0.4.1 en Quest 2 y pulsar Comenzar; la primera
+  pregunta no aparece correctamente y se ven seis objetos magenta como un
+  rompecabezas premontado. Las piezas no siguen el desbloqueo esperado.
+- Diagnóstico comprobado en código: `PuzzleBoard.Initialize` dibujaba seis
+  marcadores cúbicos al pulsar Comenzar, antes de aciertos. Los materiales M4
+  dependían solo de `Shader.Find` de URP Unlit, sin referencia serializada al
+  shader en los assets del puzzle; la caché del build v0.4.1 incluía ambas
+  texturas, pero no `Unlit.shader` como dependencia. La ausencia del shader
+  en Android es la explicación más probable del magenta y del fallo de inicio;
+  falta logcat del dispositivo para confirmarla de forma directa.
+- Otro defecto confirmado: `PuzzlePiece.OnCollisionEnter` activaba agarre al
+  aterrizar durante QUIZ. Ahora se habilita únicamente al entrar en montaje.
+- Estado: corrección automatizada 37/37 EditMode y 3/3 PlayMode. APK v0.4.2
+  compilado correctamente; aceptación
+  pendiente de prueba física de imagen, flujo y pinza en Quest 2.
+
 ## K-018 — M4 pendiente de prueba física en Quest 2
 
 - Fecha: 2026-11-25. Fase: M4. Severidad: gate de aceptación.
@@ -14,18 +33,19 @@
 - Resolución requerida: ejecutar `docs/TEST_PLAN_M4.md` en el visor y registrar
   defectos concretos. M4 no está aceptado hasta ese resultado.
 
-## K-020 — Confirmar comportamiento de aparición y agarre en APK correctivo
+## K-020 — Histórico de hipótesis para v0.4.1, rechazada físicamente
 
 - Fecha: 2026-11-26. Fase: M4.1 correctivo. Severidad: gate físico.
 - Reproducción: con el nuevo APK, responder correctamente y observar que cada
   pieza cae individualmente en la plataforma azul, queda agarrable tras
   aterrizar y no ocupa un slot hasta que el usuario la coloque.
-- Estado: lógica y física simulada verificadas por 34 EditMode y 2 PlayMode.
+- Estado histórico: lógica y física simulada verificadas por 34 EditMode y 2 PlayMode,
+  pero la prueba física posterior del usuario rechazó v0.4.1; ver K-022.
   APK v0.4.1 generado y verificado, SHA-256
   `571ce76b3580f15e13af4a00da5cc8e862556f753c6cb9012a919822d80984bc`.
   ADB detecta una Quest 2 autorizada; no se instaló ni se abrió el APK. La
-  prueba física sigue pendiente y no se declara resuelto el defecto hasta
-  registrar esa comprobación.
+  prueba física posterior encontró la regresión K-022. No usar este APK para
+  validar M4.
 
 ## K-021 — Licencia de imágenes aportadas
 
