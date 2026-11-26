@@ -34,6 +34,13 @@ namespace VRPuzzleAcademy.Quiz
 
         public GamePhase Phase { get; private set; } = GamePhase.Welcome;
         public PuzzleImageSource SelectedPuzzleImage => selectedPuzzleImage;
+        public string CurrentSubject => session?.Subject;
+        public QuizQuestion CurrentQuestion => session?.CurrentQuestion;
+        public int CurrentQuestionNumber => session == null ? 0 : session.CurrentIndex + 1;
+        public int QuestionCount => session?.QuestionCount ?? 0;
+        public int CorrectAnswerCount => session?.PieceCount ?? 0;
+        public PuzzleManager CurrentPuzzle => puzzle;
+        public void AnswerQuestion(int answerIndex) => SubmitAnswer(answerIndex);
         public bool CanEnterPuzzle => session != null && session.IsComplete &&
                                       session.PieceCount == session.QuestionCount && puzzle != null &&
                                       puzzle.SpawnedPieceCount == session.QuestionCount;

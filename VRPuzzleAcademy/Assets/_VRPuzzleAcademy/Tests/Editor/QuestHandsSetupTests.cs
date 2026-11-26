@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor.PackageManager.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,6 +11,25 @@ namespace VRPuzzleAcademy.Tests
 {
     public class QuestHandsSetupTests
     {
+        [Test]
+        public void DesktopSimulatorSampleAndMouseUiActions_AreAvailable()
+        {
+            Assert.That(Sample.FindByPackage("com.unity.xr.interaction.toolkit", string.Empty)
+                .Any(sample => sample.displayName == "XR Interaction Simulator"), Is.True,
+                "XRI 3.3.2 must provide its official simulator sample.");
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(
+                "Assets/_VRPuzzleAcademy/Scenes/MainScene.unity",
+                UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var system = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+            var module = system.GetComponents<MonoBehaviour>().Single(component =>
+                component.GetType().FullName == "UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule");
+            var serialized = new UnityEditor.SerializedObject(module);
+            Assert.That(serialized.FindProperty("m_EnableMouseInput").boolValue, Is.True);
+            foreach (var action in new[] { "pointAction", "leftClickAction" })
+                Assert.That(module.GetType().GetProperty(action)?.GetValue(module), Is.Not.Null,
+                    $"XRUIInputModule.{action} must have a mouse-capable action reference.");
+        }
+
         [Test]
         public void WelcomeButton_ClickUpdatesStatusAndVisualFeedback()
         {

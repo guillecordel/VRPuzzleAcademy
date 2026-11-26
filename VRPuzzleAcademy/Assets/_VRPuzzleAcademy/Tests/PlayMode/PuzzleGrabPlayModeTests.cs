@@ -33,6 +33,48 @@ namespace VRPuzzleAcademy.Tests
         }
 
         [UnityTest]
+        public IEnumerator DesktopAnswerPath_SpawnsOnePerCorrectAnswer_ThenEnablesAssembly()
+        {
+            SceneManager.LoadScene("MainScene");
+            yield return null;
+            var game = GameObject.Find("Welcome Panel").GetComponent<QuizGameController>();
+            GameObject.Find("Start Button").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(GamePhase.Quiz, game.Phase);
+            var stage = game.CurrentPuzzle;
+            Assert.NotNull(stage);
+            Assert.AreEqual(0, stage.SpawnedPieceCount);
+            Assert.AreEqual(0, stage.Board.State.OccupiedCount);
+
+            for (var number = 0; number < game.QuestionCount; number++)
+            {
+                var correct = game.CurrentQuestion.correctIndex;
+                game.AnswerQuestion((correct + 1) % 4);
+                Assert.AreEqual(number, stage.SpawnedPieceCount, "Un error no concede piezas.");
+                game.AnswerQuestion(correct);
+                Assert.AreEqual(number + 1, stage.SpawnedPieceCount, "Cada acierto concede una pieza.");
+                game.AnswerQuestion(correct);
+                Assert.AreEqual(number + 1, stage.SpawnedPieceCount, "No debe duplicarse el premio.");
+                Assert.AreEqual(0, stage.Board.State.OccupiedCount, "El tablero permanece vacío durante QUIZ.");
+                Assert.IsFalse(stage.Pieces[number].IsGrabbable);
+                if (number + 1 < game.QuestionCount)
+                    yield return new WaitForSeconds(2.1f);
+            }
+
+            Assert.IsTrue(game.CanEnterPuzzle);
+            Assert.AreEqual(game.QuestionCount, stage.Pieces.Length);
+            Assert.AreEqual(GamePhase.Quiz, game.Phase);
+            Assert.IsTrue(game.EnterPuzzle());
+            Assert.AreEqual(GamePhase.PuzzleAssembly, game.Phase);
+            Assert.AreEqual(0, stage.Board.State.OccupiedCount);
+            foreach (var piece in stage.Pieces)
+                Assert.IsTrue(piece.IsGrabbable);
+            game.RestartGame();
+            yield return null;
+            Assert.AreEqual(GamePhase.Welcome, game.Phase);
+            Assert.AreEqual(0, Object.FindObjectsByType<PuzzlePiece>(FindObjectsSortMode.None).Length);
+        }
+
+        [UnityTest]
         public IEnumerator DirectInteractor_GrabAndRelease_SnapsPiece()
         {
             var managerObject = new GameObject("XR Interaction Manager prueba");
