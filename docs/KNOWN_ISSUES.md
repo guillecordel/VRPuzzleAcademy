@@ -1,5 +1,16 @@
 # Incidencias conocidas
 
+## K-023 — La simulación de escritorio no valida la interacción física Quest 2
+
+- Fecha: 2026-11-26. Fase: M4. Severidad: límite de verificación.
+- El menú Desktop Simulation usa dispositivos simulados XRI y el ratón del
+  XRUIInputModule existente. La ventana Editor permite comprobar flujo,
+  recompensas, caída, slots y validación con los métodos reales del juego.
+- Pendiente confirmar en el Editor gráfico que el sample importado toma el
+  control del rig y que el ratón o los dispositivos simulados pulsan los
+  botones. La pinza, el render y la estabilidad en Quest 2 siguen requiriendo
+  prueba física; v0.4.2 aún no está aceptado.
+
 ## K-022 — Regresión física del APK v0.4.1: quiz y materiales M4
 
 - Fecha: 2026-11-26. Fase: M4. Severidad: crítica para la experiencia.

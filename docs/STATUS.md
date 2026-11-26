@@ -1,5 +1,27 @@
 # Estado del proyecto
 
+## Simulación de escritorio M4 (2026-11-26)
+
+- Añadido el menú `VR Puzzle Academy > Testing > Desktop Simulation`. Al
+  activarlo importa, si hace falta, el sample oficial XR Interaction Simulator
+  de XRI 3.3.2 y lo instancia solo durante Play en MainScene. No cambia la
+  escena serializada, el rig, el EventSystem ni las preferencias OpenXR.
+- El `XRUIInputModule` existente ya tenía habilitado el ratón y referencias
+  Point/Left Click del Starter Assets. La ventana Editor ofrece botones de
+  respaldo que invocan el OnClick de Comenzar y los métodos públicos reales
+  de respuesta, acceso a montaje y reinicio. Muestra pregunta, fase, aciertos,
+  piezas generadas, aterrizadas/agarrables, imagen y slots. El snap de
+  depuración usa `PuzzleBoard.TrySnap` y conserva la validación normal.
+- La herramienta vive en `Assets/_VRPuzzleAcademy/Editor`, por lo que su código
+  no entra en Android. **No se generó un APK para esta herramienta.**
+- En copia aislada Unity 6000.3.27f2 compiló los ensamblados y ejecutó
+  **38/38 EditMode** (`/tmp/vrpa-desktop-final-editmode.xml`) y **4/4 PlayMode**
+  (`/tmp/vrpa-desktop-playmode.xml`), sin fallos ni omisiones. La prueba nueva
+  recorre seis respuestas correctas, errores, duplicados, bloqueo de agarre,
+  entrada al montaje y reinicio. EditMode también confirma la disponibilidad
+  del sample y el ratón del módulo XR UI.
+- La aceptación física de v0.4.2 y del flujo M4 en Quest 2 sigue pendiente.
+
 ## M4 recuperación tras prueba física fallida de v0.4.1 (2026-11-26)
 
 - El usuario probó v0.4.1 en Quest 2: Comenzar no mostraba correctamente el

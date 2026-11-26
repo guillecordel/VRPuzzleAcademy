@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## 2026-11-26 — Simulación de escritorio M4
+
+- Menú Editor para importar y ejecutar temporalmente el sample oficial XR
+  Interaction Simulator de XRI 3.3.2, sin alterar MainScene ni XR Origin.
+- Panel de diagnóstico de fase, pregunta, recompensas, piezas, imagen y slots;
+  controles de respuestas y snap conectados a la lógica pública real.
+- Nueva prueba PlayMode del flujo Comenzar, respuesta errónea, seis aciertos
+  progresivos, bloqueo del agarre en QUIZ, montaje y reinicio.
+- Unity 6000.3.27f2 compiló y ejecutó 38/38 EditMode y 4/4 PlayMode en una
+  copia aislada; la observación gráfica del simulador queda para el Editor.
+
 ## 2026-11-26 — M4.2: recuperación de flujo y material tras prueba física
 
 - Registrada regresión observada por el usuario en Quest 2 con v0.4.1; M4

@@ -1,5 +1,36 @@
 # Plan de pruebas M4 — Rompecabezas 3D
 
+## Prueba de escritorio en Unity 6.3 LTS
+
+1. Abrir `MainScene`. Activar `VR Puzzle Academy > Testing > Desktop Simulation`.
+   La primera activación importa el sample oficial `XR Interaction Simulator`
+   de XRI 3.3.2; esperar a que Unity termine la importación. El mismo menú
+   desactiva el modo. No se añaden objetos a MainScene guardada.
+2. Pulsar Play. Usar el ratón en Game View para el Canvas XR. El sample ofrece
+   dispositivos XR simulados para mover manos/mandos con su panel de controles.
+   Si el clic de Game View no llega al botón, usar la ventana
+   `M4 Desktop Simulation` abierta por el menú anterior. Sus botones invocan
+   el OnClick y la ruta de respuesta reales.
+3. En la ventana, elegir asignatura con `Asignatura siguiente`, pulsar
+   `Comenzar (OnClick real)` y verificar `Quiz`, pregunta `1/6`, aciertos `0`,
+   piezas `0` y slots vacíos. `Simular incorrecta` no debe generar pieza.
+4. Pulsar `Simular correcta` una vez. Verificar una pieza nueva que cae a la
+   base azul; `Piezas agarrables` debe seguir en cero. Esperar a la siguiente
+   pregunta y repetir hasta seis. Imagen seleccionada constante y slots vacíos.
+5. Pulsar `Entrar al montaje`: seis piezas agarrables, slots vacíos. Usar el
+   sample para coger/girar/soltar o los campos `Pieza`, `Slot`, `Cara`, `Giro`
+   y `Colocar pieza (snap real)` para probar el tablero sin hardware. Pulsar
+   `Comprobar solución` con tablero incompleto y después correcto/incorrecto.
+6. Pulsar `Reiniciar a WELCOME`: cero piezas de la partida y estado inicial.
+   Desactivar Desktop Simulation cuando no se use. La herramienta Editor no
+   sustituye la prueba física de Quest 2 ni necesita un APK nuevo.
+
+Verificación automatizada en copia aislada Unity 6000.3.27f2:
+**38/38 EditMode** (`/tmp/vrpa-desktop-final-editmode.xml`) y **4/4 PlayMode**
+(`/tmp/vrpa-desktop-playmode.xml`), sin fallos ni omisiones. La ejecución
+gráfica del sample y los controles de ratón siguen pendientes de observación
+manual dentro del Editor; la prueba física Quest 2 continúa pendiente.
+
 ## Recuperación v0.4.2 tras fallo físico de v0.4.1
 
 El usuario confirmó en Quest 2 que v0.4.1 no iniciaba correctamente el quiz,
