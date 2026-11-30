@@ -110,6 +110,21 @@ namespace VRPuzzleAcademy.Puzzle
             piece.Released += OnReleased;
         }
 
+        public bool RemoveFromSlot(PuzzlePiece piece)
+        {
+            if (piece == null) return false;
+            for (var i = 0; i < slotTargets.Length; i++)
+            {
+                if (state.PieceAt(i) != piece.PieceId) continue;
+                state.Remove(piece.PieceId);
+                piece.IsSnapped = false;
+                UpdateMarker(i);
+                return true;
+            }
+            piece.IsSnapped = false;
+            return false;
+        }
+
         public bool TrySnap(PuzzlePiece piece)
         {
             if (!initialized || piece == null || piece.IsHeld) return false;
@@ -142,13 +157,7 @@ namespace VRPuzzleAcademy.Puzzle
 
         private void OnGrabbed(PuzzlePiece piece)
         {
-            for (var i = 0; i < slotTargets.Length; i++)
-                if (state.PieceAt(i) == piece.PieceId)
-                {
-                    state.Remove(piece.PieceId);
-                    UpdateMarker(i);
-                    break;
-                }
+            RemoveFromSlot(piece);
             selectedPiece = piece;
             for (var i = 0; i < slotTargets.Length; i++) UpdateMarker(i);
         }

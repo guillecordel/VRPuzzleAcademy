@@ -9,6 +9,7 @@ namespace VRPuzzleAcademy.Puzzle
         private PuzzleDefinition definition;
         private PuzzleGridLayout layout;
         private PuzzleBoard board;
+        private PuzzleSafetyFloor safetyFloor;
         private PuzzlePiece[] pieces;
         private bool[] spawned;
         private PuzzleUIController ui;
@@ -18,6 +19,7 @@ namespace VRPuzzleAcademy.Puzzle
         private bool solved;
 
         public PuzzleBoard Board => board;
+        public PuzzleSafetyFloor SafetyFloor => safetyFloor;
         public PuzzlePiece[] Pieces => pieces;
         public int SpawnedPieceCount { get; private set; }
         public PuzzleDefinition Definition => definition;
@@ -75,6 +77,11 @@ namespace VRPuzzleAcademy.Puzzle
                 Quaternion.LookRotation(forward, Vector3.up));
             board = boardObject.GetComponent<PuzzleBoard>();
             board.Initialize(pieceCount);
+            var floorObject = new GameObject("SafetyFloor invisible", typeof(BoxCollider),
+                typeof(PuzzleSafetyFloor));
+            floorObject.transform.SetParent(transform, true);
+            safetyFloor = floorObject.GetComponent<PuzzleSafetyFloor>();
+            safetyFloor.Initialize(board);
             pieces = new PuzzlePiece[pieceCount];
             spawned = new bool[pieceCount];
 
@@ -104,6 +111,7 @@ namespace VRPuzzleAcademy.Puzzle
             piece.transform.rotation = board.transform.rotation * CubeOrientation.Rotation(
                 new CubePose(UnityEngine.Random.Range(0, 6), UnityEngine.Random.Range(0, 4)));
             board.AttachPiece(piece);
+            safetyFloor.Register(piece, index);
             pieces[index] = piece;
             spawned[index] = true;
             SpawnedPieceCount++;
@@ -115,6 +123,7 @@ namespace VRPuzzleAcademy.Puzzle
         {
             AssemblyEnabled = visible;
             board?.SetAssemblyVisible(visible);
+            safetyFloor?.SetAssemblyEnabled(visible);
             if (pieces != null)
                 foreach (var piece in pieces)
                     if (piece != null) piece.SetGrabbable(visible);

@@ -27,9 +27,97 @@ namespace VRPuzzleAcademy.Tests
             Assert.AreEqual(GamePhase.Quiz, controller.Phase);
             var stage = GameObject.Find("Puzzle Stage").GetComponent<PuzzleManager>();
             Assert.AreEqual(0, stage.SpawnedPieceCount);
+            Assert.NotNull(stage.SafetyFloor);
+            Assert.NotNull(stage.SafetyFloor.FloorCollider);
+            Assert.IsFalse(stage.SafetyFloor.FloorCollider.isTrigger);
+            Assert.IsNull(stage.SafetyFloor.GetComponent<MeshRenderer>());
             Assert.AreEqual(0, Object.FindObjectsByType<PuzzlePiece>(FindObjectsSortMode.None).Length);
             Assert.AreEqual(0, stage.Board.State.OccupiedCount);
             Assert.IsFalse(stage.Board.AssemblyVisible);
+        }
+
+        [UnityTest]
+        public IEnumerator SafetyFloor_StopsFallenPieceAndAllowsAssemblyGrab()
+        {
+            var boardObject = new GameObject("Tablero con SafetyFloor");
+            boardObject.transform.position = new Vector3(0f, .70f, 0f);
+            var board = boardObject.AddComponent<PuzzleBoard>();
+            board.Initialize(6);
+            var floorObject = new GameObject("SafetyFloor prueba", typeof(BoxCollider),
+                typeof(PuzzleSafetyFloor));
+            var floor = floorObject.GetComponent<PuzzleSafetyFloor>();
+            floor.Initialize(board);
+            var piece = PuzzlePieceFactory.Create("floor-piece", new Vector3(1.1f, .75f, 0f),
+                null, false);
+            floor.Register(piece, 0);
+            floor.SetAssemblyEnabled(true);
+            try
+            {
+                Assert.AreEqual(PuzzleSafetyFloor.DefaultSize, floor.FloorCollider.size);
+                Assert.AreEqual(PuzzleSafetyFloor.DefaultTopHeight, floor.TopHeight, .0001f);
+                Assert.IsNull(floor.GetComponent<MeshRenderer>());
+                for (var frame = 0; frame < 120; frame++)
+                    yield return new WaitForFixedUpdate();
+
+                var minimumCenter = floor.TopHeight + PuzzlePieceFactory.Side * .5f - .025f;
+                Assert.GreaterOrEqual(piece.transform.position.y, minimumCenter,
+                    "La pieza no debe atravesar el suelo en una caída normal.");
+                Assert.Less(piece.transform.position.y, .25f,
+                    "La pieza debe haber caído hasta el SafetyFloor, lejos de la mesa.");
+                Assert.IsTrue(piece.IsGrabbable);
+                Assert.AreEqual(0, board.State.OccupiedCount);
+            }
+            finally
+            {
+                Object.Destroy(piece.gameObject);
+                Object.Destroy(floorObject);
+                Object.Destroy(boardObject);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SafetyFloor_RecoversLostPieceWithoutRewardOrPlacement()
+        {
+            var boardObject = new GameObject("Tablero recuperación");
+            boardObject.transform.position = new Vector3(0f, .70f, 0f);
+            var board = boardObject.AddComponent<PuzzleBoard>();
+            board.Initialize(6);
+            var floorObject = new GameObject("SafetyFloor recuperación", typeof(BoxCollider),
+                typeof(PuzzleSafetyFloor));
+            var floor = floorObject.GetComponent<PuzzleSafetyFloor>();
+            floor.Initialize(board);
+            var piece = PuzzlePieceFactory.Create("recovery-piece", board.SlotPosition(0), null, false);
+            board.AttachPiece(piece);
+            floor.Register(piece, 0);
+            yield return null;
+            try
+            {
+                Assert.IsTrue(board.TrySnap(piece));
+                Assert.AreEqual(1, board.State.OccupiedCount);
+                piece.transform.position = new Vector3(0f, floor.RecoveryLimit - .5f, 0f);
+                Assert.IsTrue(floor.RecoverNow(piece));
+                Assert.AreEqual(0, board.State.OccupiedCount);
+                Assert.IsFalse(piece.IsSnapped);
+                Assert.IsFalse(piece.IsGrabbable, "Durante QUIZ la pieza recuperada sigue bloqueada.");
+                Assert.AreEqual(1, floor.RegisteredPieceCount);
+                Assert.AreEqual(1, floor.RecoveryCount);
+                Assert.That(Vector3.Distance(piece.transform.position, board.StorageSpawnPosition(0)),
+                    Is.LessThan(.001f));
+
+                floor.SetAssemblyEnabled(true);
+                piece.transform.position = new Vector3(0f, floor.RecoveryLimit - .5f, 0f);
+                Assert.IsTrue(floor.RecoverNow(piece));
+                Assert.IsTrue(piece.IsGrabbable, "En PUZZLE_ASSEMBLY debe poder recogerse.");
+                Assert.AreEqual(0, board.State.OccupiedCount);
+                Assert.AreEqual(1, floor.RegisteredPieceCount,
+                    "Recuperar no crea otra pieza ni otra recompensa.");
+            }
+            finally
+            {
+                Object.Destroy(piece.gameObject);
+                Object.Destroy(floorObject);
+                Object.Destroy(boardObject);
+            }
         }
 
         [UnityTest]
@@ -130,6 +218,7 @@ namespace VRPuzzleAcademy.Tests
             var managerObject = new GameObject("XR Interaction Manager base azul");
             var manager = managerObject.AddComponent<XRInteractionManager>();
             var boardObject = new GameObject("Tablero y base azul prueba");
+            boardObject.transform.position = new Vector3(10f, .70f, 0f);
             var board = boardObject.AddComponent<PuzzleBoard>();
             board.Initialize(6);
             Assert.IsTrue(PuzzleImageCatalogLoader.TryLoad("PuzzleImages/puzzles", out var catalog,
