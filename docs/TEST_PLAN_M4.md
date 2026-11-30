@@ -1,5 +1,21 @@
 # Plan de pruebas M4 — Rompecabezas 3D
 
+## M4.5 — SafetyFloor
+
+- Geometría: collider invisible 3,0 × 0,08 × 2,5 m; cara superior a 0,04 m
+  sobre el origen XR. Recuperación automática por debajo de `y=-0,60 m`.
+- Automatizado: **38/38 EditMode** (`/tmp/vrpa-m45-editmode.xml`) y **6/6
+  PlayMode** (`/tmp/vrpa-m45-playmode-final.xml`). Sin fallos ni omisiones.
+- En Desktop Simulation, completar el quiz, entrar al montaje y dejar caer una
+  pieza fuera de mesa. Debe descansar en el suelo invisible y seguir agarrable.
+  Para probar recuperación, bajar la pieza por debajo de −0,60 m: debe volver a
+  caer sobre su lugar en la base azul sin ocupar slot ni alterar el contador.
+- Repetir en Quest 2 con mano y mando. Confirmar que el suelo no tapa la base,
+  tablero o UI y que durante QUIZ ninguna pieza recuperada es agarrable.
+- APK: `VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.4.4-m45-safety-floor.apk`.
+  Instalar con `adb install -r` tras confirmar `adb devices -l`; el código de
+  versión 7 permite actualizar v0.4.3 sin borrar sus APK de referencia.
+
 ## Resultado físico de referencia v0.4.3
 
 El usuario confirmó en Meta Quest 2 el funcionamiento del cuestionario,

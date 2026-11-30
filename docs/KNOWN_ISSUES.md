@@ -1,5 +1,14 @@
 # Incidencias conocidas
 
+## K-025 — SafetyFloor pendiente de prueba física en Quest 2
+
+- Fecha: 2026-11-30. Fase: M4.5. Severidad: gate físico.
+- Automatización: 38/38 EditMode y 6/6 PlayMode. El collider invisible detiene
+  una pieza y la recuperación respeta QUIZ/PUZZLE_ASSEMBLY en física del Editor.
+- Pendiente: dejar caer una pieza fuera de la mesa con manos y mando, recogerla
+  desde el suelo, y forzar la recuperación bajo el límite en Quest 2 sin
+  afectar la base azul ni el tablero.
+
 ## K-024 — El APK denominado v0.4.3 conserva metadatos Android 0.4.2
 
 - Fecha: 2026-11-30. Fase: checkpoint M4. Severidad: baja.

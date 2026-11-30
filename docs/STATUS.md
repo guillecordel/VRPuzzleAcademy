@@ -1,5 +1,27 @@
 # Estado del proyecto
 
+## M4.5 SafetyFloor (2026-11-30)
+
+- La etapa del puzzle crea un `SafetyFloor invisible` dinámico, sin cambiar
+  MainScene: `BoxCollider` de 3,0 × 0,08 × 2,5 m, con superficie superior a
+  `y=0,04 m` y sin `MeshRenderer`.
+- Cada pieza se registra al concederse. Si baja de `y=-0,60 m`, vuelve a caer
+  sobre su posición de almacenamiento azul; se anula cualquier ocupación de
+  slot y no se emite premio. En QUIZ conserva el agarre deshabilitado y en
+  PUZZLE_ASSEMBLY vuelve a quedar agarrable.
+- Unity 6000.3.27f2: **38/38 EditMode** y **6/6 PlayMode** en copia aislada.
+  PlayMode cubre collider, caída normal, recuperación, base azul, bloqueo por
+  estado y todas las regresiones anteriores. La primera pasada PlayMode aisló
+  un fixture histórico que compartía el origen; tras moverlo a su propia zona,
+  la batería completa pasó.
+- La prueba física específica de caída fuera de la mesa y recuperación en
+  Quest 2 continúa pendiente; la aceptación de v0.4.3 permanece intacta.
+- Build Android terminado con resultado `Success`:
+  `Builds/Android/VRPuzzleAcademy-Quest2-v0.4.4-m45-safety-floor.apk`, SHA-256
+  `0f43102063c43d172514e3b1412d742225200e7fa060eec769c75e24a8ddb65e`.
+  `aapt` confirma package `com.vrpuzzleacademy.game`, versión 0.4.4/código 7,
+  min SDK 32, target 34 y OpenXR/Hand Tracking; `apksigner` verifica firma v2.
+
 ## Checkpoint físico M4 v0.4.3 (2026-11-30)
 
 - El usuario confirma en Meta Quest 2 que `VRPuzzleAcademy-Quest2-v0.4.3-m4-test.apk`

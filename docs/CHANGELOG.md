@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## 2026-11-30 — M4.5 SafetyFloor
+
+- Añadido suelo invisible con collider continuo bajo la zona de juego y
+  recuperación configurable de piezas perdidas a la base azul.
+- La recuperación elimina ocupaciones de slot, conserva el bloqueo de agarre
+  durante QUIZ y no crea piezas ni recompensas.
+- Verificación Unity: 38/38 EditMode y 6/6 PlayMode, sin fallos ni omisiones.
+- APK independiente v0.4.4/código 7 generado y firmado correctamente, sin
+  sobrescribir v0.4.3. SHA-256:
+  `0f43102063c43d172514e3b1412d742225200e7fa060eec769c75e24a8ddb65e`.
+
 ## 2026-11-30 — Checkpoint físico M4 v0.4.3
 
 - Registrada la aceptación física del cuestionario y puzzle M4 en Meta Quest 2:
