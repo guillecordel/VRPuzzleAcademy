@@ -1,0 +1,6 @@
+{
+  "name": "VRPuzzleAcademy.Catalog",
+  "rootNamespace": "VRPuzzleAcademy.Catalog",
+  "references": ["VRPuzzleAcademy.Quiz"],
+  "autoReferenced": true
+}
