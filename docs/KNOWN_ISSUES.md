@@ -1,5 +1,15 @@
 # Incidencias conocidas
 
+## K-024 — El APK denominado v0.4.3 conserva metadatos Android 0.4.2
+
+- Fecha: 2026-11-30. Fase: checkpoint M4. Severidad: baja.
+- El archivo validado físicamente se llama `VRPuzzleAcademy-Quest2-v0.4.3-m4-test.apk`,
+  pero `aapt` informa `versionName 0.4.2` y `versionCode 6`.
+- No afecta al comportamiento confirmado en Quest 2. El próximo APK debe usar
+  un `versionCode` superior y un nombre/versionName coherentes, sin sobrescribir
+  este archivo de referencia.
+- Estado: abierto para el siguiente build; no se modifica el APK validado.
+
 ## K-023 — La simulación de escritorio no valida la interacción física Quest 2
 
 - Fecha: 2026-11-26. Fase: M4. Severidad: límite de verificación.
@@ -9,7 +19,8 @@
 - Pendiente confirmar en el Editor gráfico que el sample importado toma el
   control del rig y que el ratón o los dispositivos simulados pulsan los
   botones. La pinza, el render y la estabilidad en Quest 2 siguen requiriendo
-  prueba física; v0.4.2 aún no está aceptado.
+  prueba física. El flujo M4 sí fue aceptado posteriormente con el APK v0.4.3;
+  este límite continúa aplicando a cambios nuevos como SafetyFloor y M5.
 
 ## K-022 — Regresión física del APK v0.4.1: quiz y materiales M4
 

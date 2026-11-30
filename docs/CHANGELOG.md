@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 2026-11-30 — Checkpoint físico M4 v0.4.3
+
+- Registrada la aceptación física del cuestionario y puzzle M4 en Meta Quest 2:
+  recompensas progresivas, Limón/Perro, agarre y montaje funcionan según la
+  prueba del usuario.
+- Conservado el APK v0.4.3 como referencia, con SHA-256 documentado. Su
+  manifiesto aún declara 0.4.2/código 6; el siguiente build usará un código
+  superior sin reemplazarlo.
+
 ## 2026-11-26 — Simulación de escritorio M4
 
 - Menú Editor para importar y ejecutar temporalmente el sample oficial XR

@@ -1,5 +1,13 @@
 # Plan de pruebas M4 — Rompecabezas 3D
 
+## Resultado físico de referencia v0.4.3
+
+El usuario confirmó en Meta Quest 2 el funcionamiento del cuestionario,
+recompensas, caída de piezas, imágenes Limón/Perro, manipulación y montaje con
+`VRPuzzleAcademy-Quest2-v0.4.3-m4-test.apk`. M4 queda validado como referencia.
+Los cambios posteriores, empezando por SafetyFloor, requieren su propia prueba
+de regresión y no alteran esta aceptación histórica.
+
 ## Prueba de escritorio en Unity 6.3 LTS
 
 1. Abrir `MainScene`. Activar `VR Puzzle Academy > Testing > Desktop Simulation`.

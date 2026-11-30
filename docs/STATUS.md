@@ -1,5 +1,19 @@
 # Estado del proyecto
 
+## Checkpoint físico M4 v0.4.3 (2026-11-30)
+
+- El usuario confirma en Meta Quest 2 que `VRPuzzleAcademy-Quest2-v0.4.3-m4-test.apk`
+  inicia correctamente y mantiene el cuestionario, las recompensas, la caída
+  progresiva, las imágenes Limón/Perro, la manipulación y el montaje del puzzle.
+  Esta versión pasa a ser la referencia funcional para M4.
+- SHA-256 del APK conservado: `84073bcfdd052898d7d9cf8eedbad43c94b9fb232530c9210a76cdc7d55d4365`.
+  `aapt` confirma `com.vrpuzzleacademy.game`, ARM64/OpenXR, min SDK 32 y target
+  34. El nombre externo es v0.4.3, aunque el manifiesto conserva todavía
+  `versionName 0.4.2` y `versionCode 6`; se registra para no confundir futuras
+  actualizaciones y se corregirá únicamente en el siguiente build nuevo.
+- El modo Desktop Simulation permanece disponible. M4.5 añade a partir de este
+  checkpoint un suelo de seguridad sin modificar MainScene ni el rig XR.
+
 ## Simulación de escritorio M4 (2026-11-26)
 
 - Añadido el menú `VR Puzzle Academy > Testing > Desktop Simulation`. Al
