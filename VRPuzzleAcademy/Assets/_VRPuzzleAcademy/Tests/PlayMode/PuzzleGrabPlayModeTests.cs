@@ -15,6 +15,29 @@ namespace VRPuzzleAcademy.Tests
     public sealed class PuzzleGrabPlayModeTests
     {
         [UnityTest]
+        public IEnumerator RolePortal_SeparatesTeacherAndStudentNavigation()
+        {
+            SceneManager.LoadScene("MainScene");
+            yield return null;
+            yield return null;
+            var teacher = GameObject.Find("Profesor")?.GetComponent<Button>();
+            var student = GameObject.Find("Alumno")?.GetComponent<Button>();
+            Assert.NotNull(teacher);
+            Assert.NotNull(student);
+            teacher.onClick.Invoke();
+            yield return null;
+            Assert.NotNull(GameObject.Find("Crear asignatura"));
+            Assert.NotNull(GameObject.Find("Crear examen"));
+            GameObject.Find("Cambiar rol").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            GameObject.Find("Alumno").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsNull(GameObject.Find("Crear asignatura"),
+                "El alumno no debe ver controles administrativos.");
+            Assert.NotNull(GameObject.Find("Siguiente examen"));
+        }
+
+        [UnityTest]
         public IEnumerator MainScene_StartButton_EntersQuizWithoutAnyPhysicalPiece()
         {
             SceneManager.LoadScene("MainScene");

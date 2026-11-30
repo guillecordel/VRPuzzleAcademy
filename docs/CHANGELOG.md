@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 2026-11-30 — M5 catálogo persistente y portal de roles
+
+- Añadido catálogo schema v1, autorización extensible, CRUD básico de profesor,
+  filtrado de publicados para alumno, backup/exportación y semillas M3.
+- Añadido portal VR Profesor/Alumno sin duplicar Canvas, EventSystem o rig XR.
+- La integración selecciona un examen del catálogo y lo entrega al motor M3/M4
+  existente. Importadores y edición detallada permanecen pendientes.
+- Unity ejecutó 44/44 EditMode y 7/7 PlayMode; la navegación por roles y las
+  regresiones M3/M4 pasaron sin fallos ni omisiones.
+
 ## 2026-11-30 — M4.5 SafetyFloor
 
 - Añadido suelo invisible con collider continuo bajo la zona de juego y

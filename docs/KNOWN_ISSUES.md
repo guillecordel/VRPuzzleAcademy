@@ -1,5 +1,19 @@
 # Incidencias conocidas
 
+## K-026 — Selección local de Profesor no autentica identidad
+
+- Fecha: 2026-11-30. Fase: M5. Severidad: alta para despliegue no supervisado.
+- El prototipo separa navegación y permisos mediante `IRoleAuthorization`, pero
+  la selección local no demuestra quién es profesor. No debe presentarse como
+  una medida real de seguridad.
+- Estado: arquitectura extensible preparada; proveedor de identidad pendiente.
+
+## K-027 — Importación documental M5 todavía no implementada
+
+- Fecha: 2026-11-30. Fase: M5. Severidad: funcional.
+- JSON, DOCX, PDF textual, detección de PDF escaneado y conversión DOC siguen
+  pendientes. No se ha añadido dependencia ni se afirma que esos flujos pasen.
+
 ## K-025 — SafetyFloor pendiente de prueba física en Quest 2
 
 - Fecha: 2026-11-30. Fase: M4.5. Severidad: gate físico.

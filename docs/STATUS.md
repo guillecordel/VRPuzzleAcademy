@@ -1,5 +1,22 @@
 # Estado del proyecto
 
+## M5 incremental: catálogo y roles (2026-11-30)
+
+- Modelo versionado de asignaturas, exámenes y preguntas, con estados borrador
+  y publicado. Los puzzles dinámicos se aceptan entre 6 y 12 preguntas; seis
+  sigue siendo totalmente compatible.
+- Persistencia en `Application.persistentDataPath/education-catalog-v1.json`,
+  backup al guardar y exportación. Los dos bancos incluidos solo se usan para
+  inicializar un catálogo inexistente; nunca reemplazan datos del profesor.
+- Portal inicial Profesor/Alumno sobre el Canvas XR existente. Profesor puede
+  crear asignaturas/borradores, publicar/despublicar y probar exámenes completos;
+  Alumno solo ve publicados. Ambos usan el mismo QuizGameController/PuzzleManager.
+- La selección de rol local es navegación, no seguridad. `IRoleAuthorization`
+  deja preparada una futura autenticación real.
+- Verificación: 44/44 EditMode y 7/7 PlayMode. La prueba específica confirma
+  que Profesor ve administración y Alumno no. Importadores y editor detallado
+  de preguntas continúan pendientes; no se ha generado APK M5.
+
 ## M4.5 SafetyFloor (2026-11-30)
 
 - La etapa del puzzle crea un `SafetyFloor invisible` dinámico, sin cambiar

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -113,6 +114,15 @@ namespace VRPuzzleAcademy.Quiz
             view.RestartRequested += RestartQuiz;
             view.PuzzleRequested += () => EnterPuzzle();
             panel.SetActive(false);
+        }
+
+        private void Start()
+        {
+            var portalType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetType("VRPuzzleAcademy.Catalog.RolePortalController"))
+                .FirstOrDefault(type => type != null);
+            if (portalType != null && GetComponent(portalType) == null)
+                gameObject.AddComponent(portalType);
         }
 
         private void SelectBank(int index)
