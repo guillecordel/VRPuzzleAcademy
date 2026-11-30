@@ -1,6 +1,6 @@
 {
   "name": "VRPuzzleAcademy.Catalog",
   "rootNamespace": "VRPuzzleAcademy.Catalog",
-  "references": ["VRPuzzleAcademy.Quiz"],
+  "references": ["VRPuzzleAcademy.Quiz", "UnityEngine.UI", "Unity.TextMeshPro"],
   "autoReferenced": true
 }

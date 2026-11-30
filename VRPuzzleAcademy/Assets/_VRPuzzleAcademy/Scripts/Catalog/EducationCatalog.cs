@@ -139,4 +139,41 @@ namespace VRPuzzleAcademy.Catalog
             return true;
         }
     }
+
+    public static class CatalogSeed
+    {
+        public static EducationCatalog FromQuizBanks(IEnumerable<QuizBank> banks)
+        {
+            var catalog = new EducationCatalog();
+            var index = 0;
+            foreach (var bank in banks)
+            {
+                var subjectId = $"initial-subject-{index}";
+                catalog.subjects.Add(new SubjectRecord
+                {
+                    id = subjectId,
+                    name = bank.subject,
+                    description = "Contenido inicial incluido con VR Puzzle Academy.",
+                    exams = new List<ExamRecord>
+                    {
+                        new ExamRecord
+                        {
+                            id = $"initial-exam-{index}", subjectId = subjectId,
+                            title = $"Cuestionario de {bank.subject}", status = ExamStatus.Published,
+                            createdUtc = DateTime.UtcNow.ToString("O"),
+                            modifiedUtc = DateTime.UtcNow.ToString("O"),
+                            questions = bank.questions.Select(question => new CatalogQuestion
+                            {
+                                id = question.id, prompt = question.prompt,
+                                answers = (string[])question.answers.Clone(),
+                                correctIndex = question.correctIndex, explanation = question.explanation
+                            }).ToList()
+                        }
+                    }
+                });
+                index++;
+            }
+            return catalog;
+        }
+    }
 }

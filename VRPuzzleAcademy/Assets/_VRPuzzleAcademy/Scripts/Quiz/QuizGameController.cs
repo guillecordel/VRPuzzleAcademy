@@ -41,6 +41,23 @@ namespace VRPuzzleAcademy.Quiz
         public int CorrectAnswerCount => session?.PieceCount ?? 0;
         public PuzzleManager CurrentPuzzle => puzzle;
         public void AnswerQuestion(int answerIndex) => SubmitAnswer(answerIndex);
+        public bool ConfigureExternalBank(QuizBank externalBank, out string error)
+        {
+            error = null;
+            if (Phase != GamePhase.Welcome)
+            {
+                error = "Solo se puede elegir examen desde la bienvenida.";
+                return false;
+            }
+            if (!QuizBankLoader.TryParse(JsonUtility.ToJson(externalBank), out var validated, out error))
+                return false;
+            bank = validated;
+            rewards = new PieceRewardLedger();
+            rewards.PieceAwarded += number => Debug.Log($"[QUIZ] Pieza {number}/{bank.questions.Length} concedida.", this);
+            session = new QuizSession(bank, rewards);
+            if (bankLabel != null) bankLabel.text = $"Asignatura: {bank.subject}";
+            return true;
+        }
         public bool CanEnterPuzzle => session != null && session.IsComplete &&
                                       session.PieceCount == session.QuestionCount && puzzle != null &&
                                       puzzle.SpawnedPieceCount == session.QuestionCount;
