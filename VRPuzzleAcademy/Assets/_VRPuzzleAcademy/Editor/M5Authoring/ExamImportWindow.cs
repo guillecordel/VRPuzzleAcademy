@@ -64,6 +64,12 @@ namespace VRPuzzleAcademy.Authoring
             preview.Exam.description = EditorGUILayout.TextField("Descripción", preview.Exam.description ?? string.Empty);
             DrawQuestionEditor();
             EditorGUILayout.EndScrollView();
+            if (GUILayout.Button("Revalidar correcciones"))
+            {
+                CatalogJsonImporter.Revalidate(preview);
+                message = preview.Errors.Count == 0
+                    ? "Correcciones válidas como borrador." : "Todavía hay errores que corregir.";
+            }
             var names = catalog.subjects.Select(subject => subject.name).ToArray();
             if (names.Length == 0) EditorGUILayout.HelpBox("Crea una asignatura desde el portal Profesor.", MessageType.Warning);
             else

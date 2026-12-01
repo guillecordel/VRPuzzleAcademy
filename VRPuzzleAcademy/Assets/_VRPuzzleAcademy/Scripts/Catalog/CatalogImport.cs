@@ -29,6 +29,17 @@ namespace VRPuzzleAcademy.Catalog
 
     public static class CatalogJsonImporter
     {
+        public static void Revalidate(ExamImportPreview preview)
+        {
+            if (preview == null || preview.Exam == null) return;
+            preview.Errors.Clear();
+            preview.Warnings.Clear();
+            Normalize(preview);
+            if (preview.Errors.Count == 0 &&
+                !CatalogRules.TryValidateExam(preview.Exam, preview.Exam.subjectId, false, out var error))
+                preview.Errors.Add(error);
+        }
+
         public static ExamImportPreview Parse(string json)
         {
             var preview = new ExamImportPreview { SourceFormat = "JSON" };
@@ -63,7 +74,7 @@ namespace VRPuzzleAcademy.Catalog
                     preview.SubjectName = bank.subject;
                     preview.Exam = FromQuizBank(bank);
                 }
-                Normalize(preview);
+                Revalidate(preview);
             }
             catch (Exception exception)
             {

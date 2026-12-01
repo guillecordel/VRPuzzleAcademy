@@ -184,6 +184,11 @@ namespace VRPuzzleAcademy.Tests
                 var ambiguous = DocumentExamImporter.Import(ambiguousPath);
                 Assert.IsFalse(ambiguous.CanSaveDraft);
                 StringAssert.Contains("deben ser cuatro", string.Join("; ", ambiguous.Errors));
+                ambiguous.Exam.questions[0].answers = new[] { "Uno", "Dos", "Tres", "Cuatro" };
+                CatalogJsonImporter.Revalidate(ambiguous);
+                Assert.IsTrue(ambiguous.CanSaveDraft, string.Join("; ", ambiguous.Errors));
+                Assert.IsFalse(ambiguous.CanPublish,
+                    "Una vista previa corregida sigue sin publicarse si no alcanza seis preguntas.");
             }
             finally { Directory.Delete(directory, true); }
         }
