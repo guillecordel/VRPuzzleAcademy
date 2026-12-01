@@ -1,5 +1,29 @@
 # Estado del proyecto
 
+## M5: editor e importación offline preparados para Quest 2 (2026-12-01)
+
+- El portal Profesor incorpora edición de preguntas: alta, enunciado, cuatro
+  opciones, respuesta correcta, explicación, orden, borrado con doble
+  confirmación y guardado como borrador. Cualquier modificación despublica el
+  examen; publicar exige entre 6 y 12 preguntas completas y compatibles con el
+  puzzle. El juego sigue usando `QuizGameController` y `PuzzleManager`.
+- Herramienta de escritorio `VR Puzzle Academy > M5 > Import Exam Documents`
+  para JSON, DOCX y PDF con texto. Presenta incidencias y permite corregir la
+  vista previa antes de confirmar. Los PDF sin texto se rechazan indicando OCR;
+  DOC antiguo debe convertirse a DOCX. No se usan servicios web ni de pago.
+- Los IDs existentes nunca se sobrescriben sin la opción explícita Guardar como
+  copia. El catálogo conserva schema v1, backup, persistencia y filtrado de
+  publicados para Alumno. Una bandeja `Import/catalog-import.json` permite
+  transferir catálogos del ordenador a Quest 2 y fusiona únicamente IDs nuevos.
+- Unity 6000.3.27f2 ejecutó **52/52 EditMode** y **7/7 PlayMode**, sin fallos,
+  omitidas ni inconclusas. XML: `/tmp/vrpa-m5-editmode.xml` y
+  `/tmp/vrpa-m5-playmode.xml`.
+- APK M5 generado: `Builds/Android/VRPuzzleAcademy-Quest2-v0.5.0-m5.apk`,
+  SHA-256 `9f37fe8cbe7675a46f0b556fdf1a5c9e2d58b3adcdb7af80ea5337351ec63753`.
+  `aapt` confirma `com.vrpuzzleacademy.game`, 0.5.0/código 8, ARM64, SDK
+  32/34 y permiso de manos; `apksigner` confirma firma v2. La aceptación física
+  del portal, SafetyFloor y persistencia M5 en Quest 2 continúa pendiente.
+
 ## M5 incremental: catálogo y roles (2026-11-30)
 
 - Modelo versionado de asignaturas, exámenes y preguntas, con estados borrador

@@ -8,11 +8,21 @@
   una medida real de seguridad.
 - Estado: arquitectura extensible preparada; proveedor de identidad pendiente.
 
-## K-027 — Importación documental M5 todavía no implementada
+## K-028 — M5 y SafetyFloor pendientes de aceptación física
 
-- Fecha: 2026-11-30. Fase: M5. Severidad: funcional.
-- JSON, DOCX, PDF textual, detección de PDF escaneado y conversión DOC siguen
-  pendientes. No se ha añadido dependencia ni se afirma que esos flujos pasen.
+- Fecha: 2026-12-01. Fase: M4.5/M5. Severidad: gate físico.
+- Automatización y build pasan, pero falta comprobar en Quest 2 la legibilidad
+  y pulsación del editor, la persistencia tras reiniciar, un examen transferido
+  y la recuperación de piezas mediante SafetyFloor. M5 no se declara aceptado.
+
+## K-027 — Importación documental M5 implementada en escritorio
+
+- Fecha: 2026-11-30; resuelta 2026-12-01. Fase: M5.
+- JSON, DOCX y PDF textual disponen de vista previa y validación. La prueba real
+  usa `pdftotext`; un PDF sin texto produce aviso de OCR. DOC antiguo se rechaza
+  con instrucción de convertirlo a DOCX. Resultado: 52/52 EditMode.
+- Límite: el ordenador de autoría necesita Poppler/`pdftotext`; no se incluye
+  OCR ni conversor DOC dentro del APK.
 
 ## K-025 — SafetyFloor pendiente de prueba física en Quest 2
 
@@ -31,7 +41,8 @@
 - No afecta al comportamiento confirmado en Quest 2. El próximo APK debe usar
   un `versionCode` superior y un nombre/versionName coherentes, sin sobrescribir
   este archivo de referencia.
-- Estado: abierto para el siguiente build; no se modifica el APK validado.
+- Estado: resuelto para builds nuevos. M5 declara 0.5.0/código 8; el APK v0.4.3
+  se conserva intacto como referencia histórica.
 
 ## K-023 — La simulación de escritorio no valida la interacción física Quest 2
 

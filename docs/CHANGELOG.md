@@ -1,5 +1,19 @@
 # Registro de cambios
 
+## 2026-12-01 — M5 editor, importadores y APK 0.5.0
+
+- Añadido editor VR de preguntas para Profesor con cuatro opciones, respuesta
+  correcta, explicación, reordenación, borrado confirmado y borradores.
+- Separada la validación estructural de borrador de la validación estricta de
+  publicación; solo se publican exámenes completos de 6 a 12 preguntas.
+- Añadida autoría Editor-only para JSON, DOCX y PDF textual, vista previa
+  editable, errores claros, detección de PDF sin texto y rechazo de DOC antiguo.
+- Añadida transferencia offline mediante catálogo exportado y bandeja de
+  importación en `persistentDataPath`, sin reemplazar IDs existentes.
+- Verificación final: 52/52 EditMode y 7/7 PlayMode. Build Android ARM64/IL2CPP
+  terminado con `Result: Success`: `VRPuzzleAcademy-Quest2-v0.5.0-m5.apk`,
+  SHA-256 `9f37fe8cbe7675a46f0b556fdf1a5c9e2d58b3adcdb7af80ea5337351ec63753`.
+
 ## 2026-11-30 — M5 catálogo persistente y portal de roles
 
 - Añadido catálogo schema v1, autorización extensible, CRUD básico de profesor,
