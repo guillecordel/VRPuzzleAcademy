@@ -220,6 +220,13 @@ namespace VRPuzzleAcademy.Catalog
             if (!CatalogRules.TryValidate(destination, out error) || !CatalogRules.TryValidate(incoming, out error)) return false;
             var knownExams = new HashSet<string>(destination.subjects.SelectMany(s => s.exams).Select(e => e.id),
                 StringComparer.OrdinalIgnoreCase);
+            var newExamCount = incoming.subjects.SelectMany(subject => subject.exams)
+                .Count(exam => !knownExams.Contains(exam.id));
+            if (newExamCount == 0)
+            {
+                error = "El catálogo importado no contiene exámenes nuevos.";
+                return false;
+            }
             foreach (var sourceSubject in incoming.subjects)
             {
                 var target = destination.subjects.FirstOrDefault(subject => subject.id == sourceSubject.id);
@@ -247,22 +254,35 @@ namespace VRPuzzleAcademy.Catalog
             out int importedExams, out string error)
         {
             var inbox = Path.Combine(persistentRoot, InboxDirectoryName, InboxFileName);
+            var errorPath = inbox + ".error.txt";
             importedExams = 0;
             error = null;
             if (!File.Exists(inbox)) return true;
             try
             {
                 var incoming = JsonUtility.FromJson<EducationCatalog>(File.ReadAllText(inbox));
-                if (!TryMerge(destination, incoming, out importedExams, out error)) return false;
+                if (!TryMerge(destination, incoming, out importedExams, out error))
+                {
+                    WriteImportError(errorPath, error);
+                    return false;
+                }
                 var processed = inbox + ".imported-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
                 File.Move(inbox, processed);
+                if (File.Exists(errorPath)) File.Delete(errorPath);
                 return true;
             }
             catch (Exception exception)
             {
                 error = $"No se pudo importar el catálogo transferido: {exception.Message}";
+                WriteImportError(errorPath, error);
                 return false;
             }
+        }
+
+        private static void WriteImportError(string path, string error)
+        {
+            try { File.WriteAllText(path, error ?? "Error de importación no especificado."); }
+            catch (Exception exception) { Debug.LogError($"[CATALOG IMPORT] No se pudo escribir el diagnóstico: {exception.Message}"); }
         }
     }
 }

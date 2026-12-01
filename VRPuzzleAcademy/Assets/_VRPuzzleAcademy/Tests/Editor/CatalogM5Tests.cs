@@ -246,6 +246,64 @@ namespace VRPuzzleAcademy.Tests
             Assert.AreEqual(2, destination.subjects[0].exams.Count);
         }
 
+        [Test]
+        public void QuestImportFile_AddsOnePublishedSubjectAndExamWithoutChangingInitialData()
+        {
+            var path = FindUpwards(Application.dataPath, "catalog-import.json");
+            Assert.IsTrue(File.Exists(path), $"No se encontró el archivo de transferencia: {path}");
+            var incoming = JsonUtility.FromJson<EducationCatalog>(File.ReadAllText(path));
+            Assert.IsTrue(CatalogRules.TryValidate(incoming, out var error), error);
+            Assert.AreEqual(1, incoming.subjects.Count);
+            Assert.AreEqual("Prueba de importación M5", incoming.subjects[0].name);
+            Assert.AreEqual(1, incoming.subjects[0].exams.Count);
+            Assert.AreEqual(ExamStatus.Published, incoming.subjects[0].exams[0].status);
+            Assert.AreEqual(6, incoming.subjects[0].exams[0].questions.Count);
+
+            var destination = CatalogWithTwoInitialExams();
+            Assert.IsTrue(CatalogTransfer.TryMerge(destination, incoming, out var imported, out error), error);
+            Assert.AreEqual(1, imported);
+            Assert.AreEqual(3, destination.subjects.Count);
+            Assert.AreEqual(3, destination.subjects.Sum(subject => subject.exams.Count));
+            Assert.NotNull(destination.subjects.SingleOrDefault(subject => subject.id == "initial-subject-0"));
+            Assert.NotNull(destination.subjects.SingleOrDefault(subject => subject.id == "initial-subject-1"));
+        }
+
+        private static string FindUpwards(string start, string fileName)
+        {
+            var directory = new DirectoryInfo(start);
+            while (directory != null)
+            {
+                var candidate = Path.Combine(directory.FullName, fileName);
+                if (File.Exists(candidate)) return candidate;
+                directory = directory.Parent;
+            }
+            return Path.Combine(start, fileName);
+        }
+
+        [Test]
+        public void Inbox_RejectsIndividualExamWithoutRenamingItAsImported()
+        {
+            var directory = NewTemporaryDirectory();
+            var importDirectory = Path.Combine(directory, CatalogTransfer.InboxDirectoryName);
+            Directory.CreateDirectory(importDirectory);
+            var inbox = Path.Combine(importDirectory, CatalogTransfer.InboxFileName);
+            File.WriteAllText(inbox, JsonUtility.ToJson(CatalogWithPublishedExam().subjects[0].exams[0]));
+            try
+            {
+                var destination = CatalogWithTwoInitialExams();
+                Assert.IsFalse(CatalogTransfer.TryImportInbox(directory, destination,
+                    out var imported, out var error));
+                Assert.AreEqual(0, imported);
+                Assert.IsTrue(File.Exists(inbox), "Un rechazo debe conservar el archivo original.");
+                Assert.IsTrue(File.Exists(inbox + ".error.txt"));
+                Assert.AreEqual(2, destination.subjects.Count);
+                Assert.AreEqual(2, destination.subjects.Sum(subject => subject.exams.Count));
+                Assert.IsFalse(Directory.GetFiles(importDirectory).Any(path => path.Contains(".imported-")));
+                StringAssert.Contains("no contiene exámenes nuevos", error);
+            }
+            finally { Directory.Delete(directory, true); }
+        }
+
         private static EducationCatalog CatalogWithPublishedExam() => new EducationCatalog
         {
             subjects = new List<SubjectRecord>
@@ -263,6 +321,25 @@ namespace VRPuzzleAcademy.Tests
                 }
             }
         };
+
+        private static EducationCatalog CatalogWithTwoInitialExams()
+        {
+            var catalog = new EducationCatalog();
+            for (var index = 0; index < 2; index++)
+                catalog.subjects.Add(new SubjectRecord
+                {
+                    id = $"initial-subject-{index}", name = $"Inicial {index}",
+                    exams = new List<ExamRecord>
+                    {
+                        new ExamRecord
+                        {
+                            id = $"initial-exam-{index}", subjectId = $"initial-subject-{index}",
+                            title = $"Inicial {index}", status = ExamStatus.Published, questions = Questions(6)
+                        }
+                    }
+                });
+            return catalog;
+        }
 
         private static List<CatalogQuestion> Questions(int count)
         {

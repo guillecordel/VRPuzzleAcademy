@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "subjects": [
+    {
+      "id": "m5-import-subject-accessibility",
+      "name": "Prueba de importación M5",
+      "description": "Asignatura independiente para validar la importación offline del catálogo M5.",
+      "exams": [
+        {
+          "id": "m5-import-exam-accessibility-json",
+          "subjectId": "m5-import-subject-accessibility",
+          "title": "Examen de prueba JSON",
+          "description": "Seis preguntas sobre accesibilidad de interfaces.",
+          "status": 1,
+          "createdUtc": "2026-12-01T14:30:00Z",
+          "modifiedUtc": "2026-12-01T14:30:00Z",
+          "questions": [
+            {
+              "id": "m5-import-q01",
+              "prompt": "¿Qué práctica permite comunicar un error sin depender únicamente del color?",
+              "answers": ["Combinar color con texto o un icono", "Usar un rojo más intenso", "Ocultar el mensaje tras unos segundos", "Eliminar el indicador de foco"],
+              "correctIndex": 0,
+              "explanation": "El texto o el icono aportan una señal perceptible para personas que no distinguen determinados colores."
+            },
+            {
+              "id": "m5-import-q02",
+              "prompt": "¿Qué debe describir el texto alternativo de una imagen informativa?",
+              "answers": ["El nombre interno del archivo", "La información o función relevante de la imagen", "El tamaño de la imagen en píxeles", "La herramienta usada para crearla"],
+              "correctIndex": 1,
+              "explanation": "Una alternativa textual debe transmitir el propósito o contenido significativo de la imagen."
+            },
+            {
+              "id": "m5-import-q03",
+              "prompt": "¿Por qué es necesario un indicador de foco visible?",
+              "answers": ["Para decorar el control seleccionado", "Para reducir el número de botones", "Para saber qué elemento recibirá la siguiente acción", "Para bloquear la navegación con teclado"],
+              "correctIndex": 2,
+              "explanation": "El foco visible permite orientarse al navegar con teclado, mando u otros dispositivos equivalentes."
+            },
+            {
+              "id": "m5-import-q04",
+              "prompt": "¿Qué característica mejora la legibilidad del texto?",
+              "answers": ["Animación continua", "Bajo contraste", "Tamaño extremadamente pequeño", "Contraste suficiente entre texto y fondo"],
+              "correctIndex": 3,
+              "explanation": "Un contraste suficiente ayuda a distinguir caracteres y fondo en diferentes condiciones visuales."
+            },
+            {
+              "id": "m5-import-q05",
+              "prompt": "¿Qué opción ayuda a usar un vídeo cuando no se puede escuchar el audio?",
+              "answers": ["Subtítulos sincronizados", "Reproducción automática más rápida", "Ocultar los controles", "Sustituir el audio por color"],
+              "correctIndex": 0,
+              "explanation": "Los subtítulos comunican diálogo y sonidos relevantes sin depender de la audición."
+            },
+            {
+              "id": "m5-import-q06",
+              "prompt": "¿Cómo debe diseñarse un objetivo de interacción en realidad virtual?",
+              "answers": ["Pequeño y alejado", "Amplio, legible y dentro de un alcance cómodo", "Visible solo al acercarse mucho", "Dependiente de un gesto complejo"],
+              "correctIndex": 1,
+              "explanation": "Los objetivos amplios y cercanos reducen errores y facilitan la interacción con manos y mandos."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
