@@ -31,18 +31,18 @@ namespace VRPuzzleAcademy.Tests
         }
 
         [Test]
-        public void WelcomeButton_ClickUpdatesStatusAndVisualFeedback()
+        public void WelcomeButton_ClickExecutesCallbackAndVisualFeedback()
         {
             var canvasObject = new GameObject("Test Canvas", typeof(RectTransform), typeof(Canvas));
             var buttonObject = new GameObject("Start Button", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             try
             {
                 buttonObject.transform.SetParent(canvasObject.transform, false);
-                var status = string.Empty;
-                buttonObject.GetComponent<Button>().onClick.AddListener(() => status = "¡Interacción detectada!");
+                var callbackExecuted = false;
+                buttonObject.GetComponent<Button>().onClick.AddListener(() => callbackExecuted = true);
                 buttonObject.GetComponent<Button>().onClick.Invoke();
 
-                Assert.That(status, Is.EqualTo("¡Interacción detectada!"));
+                Assert.That(callbackExecuted, Is.True);
                 buttonObject.GetComponent<Image>().color = new Color(0.16f, 0.7f, 0.93f);
                 Assert.That(buttonObject.GetComponent<Image>().color, Is.EqualTo(new Color(0.16f, 0.7f, 0.93f)));
             }

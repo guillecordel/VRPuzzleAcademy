@@ -27,6 +27,7 @@ namespace VRPuzzleAcademy.Interaction
 
         private void Awake()
         {
+            _ = confirmationMessage; // Conservado para compatibilidad con escenas anteriores; ya no se muestra.
             button = GetComponent<Button>();
             buttonImage = button.targetGraphic as Image;
             if (buttonImage != null)
@@ -53,7 +54,6 @@ namespace VRPuzzleAcademy.Interaction
         {
             isPressed = true;
             UpdateColor(pressedColor);
-            SetStatus("Botón pulsado…");
             LogDiagnostic("POINTER_DOWN", PointerDetails(eventData));
         }
 
@@ -72,10 +72,9 @@ namespace VRPuzzleAcademy.Interaction
         public void Activate()
         {
             hasExecutedClick = true;
-            SetStatus(confirmationMessage);
             if (buttonImage != null)
                 buttonImage.color = successColor;
-            LogDiagnostic("ONCLICK_EXECUTED", "Estado cambiado a ¡Interacción detectada!.");
+            LogDiagnostic("ONCLICK_EXECUTED", "Inicio de cuestionario solicitado.");
             GetComponentInParent<QuizGameController>()?.StartQuiz();
         }
 
@@ -83,14 +82,6 @@ namespace VRPuzzleAcademy.Interaction
         {
             if (!isPressed && buttonImage != null)
                 buttonImage.color = color;
-        }
-
-        private void SetStatus(string message)
-        {
-            if (statusLabel != null)
-                statusLabel.text = message;
-            else
-                LogDiagnostic("STATE_FAILURE", "No hay StatusLabel asignado.");
         }
 
         private static string PointerDetails(PointerEventData eventData)

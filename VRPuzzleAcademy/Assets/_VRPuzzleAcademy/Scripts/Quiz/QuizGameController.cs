@@ -41,6 +41,7 @@ namespace VRPuzzleAcademy.Quiz
         public int QuestionCount => session?.QuestionCount ?? 0;
         public int CorrectAnswerCount => session?.PieceCount ?? 0;
         public PuzzleManager CurrentPuzzle => puzzle;
+        public event Action ReturnedToWelcome;
         public void AnswerQuestion(int answerIndex) => SubmitAnswer(answerIndex);
         public bool ConfigureExternalBank(QuizBank externalBank, out string error)
         {
@@ -62,6 +63,13 @@ namespace VRPuzzleAcademy.Quiz
         public bool CanEnterPuzzle => session != null && session.IsComplete &&
                                       session.PieceCount == session.QuestionCount && puzzle != null &&
                                       puzzle.SpawnedPieceCount == session.QuestionCount;
+
+        public void SetWelcomeScreenVisible(bool visible)
+        {
+            if (welcomeItems == null) return;
+            foreach (var item in welcomeItems)
+                if (item != null) item.SetActive(visible);
+        }
 
         private void Awake()
         {
@@ -193,7 +201,7 @@ namespace VRPuzzleAcademy.Quiz
                 return false;
             if (!CreatePuzzleStage()) return false;
 
-            foreach (var item in welcomeItems) item.SetActive(false);
+            SetWelcomeScreenVisible(false);
             Phase = GamePhase.Quiz;
             view.gameObject.SetActive(true);
             view.EnableAnswers();
@@ -252,7 +260,8 @@ namespace VRPuzzleAcademy.Quiz
             session.Reset();
             Phase = GamePhase.Welcome;
             view.gameObject.SetActive(false);
-            foreach (var item in welcomeItems) item.SetActive(true);
+            SetWelcomeScreenVisible(true);
+            ReturnedToWelcome?.Invoke();
             Debug.Log("[QUIZ] Partida reiniciada desde bienvenida.", this);
         }
 

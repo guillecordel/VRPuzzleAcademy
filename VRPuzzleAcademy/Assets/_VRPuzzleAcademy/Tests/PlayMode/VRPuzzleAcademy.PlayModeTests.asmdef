@@ -1,6 +1,6 @@
 {
   "name": "VRPuzzleAcademy.PlayModeTests",
-  "references": ["VRPuzzleAcademy.Puzzle", "VRPuzzleAcademy.Quiz", "UnityEngine.UI", "Unity.XR.Interaction.Toolkit"],
+  "references": ["VRPuzzleAcademy.Puzzle", "VRPuzzleAcademy.Quiz", "VRPuzzleAcademy.Catalog", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.XR.Interaction.Toolkit"],
   "includePlatforms": [],
   "optionalUnityReferences": ["TestAssemblies"]
 }

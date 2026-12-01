@@ -7,6 +7,7 @@ using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using VRPuzzleAcademy.Catalog;
 using VRPuzzleAcademy.Puzzle;
 using VRPuzzleAcademy.Quiz;
 
@@ -15,34 +16,58 @@ namespace VRPuzzleAcademy.Tests
     public sealed class PuzzleGrabPlayModeTests
     {
         [UnityTest]
-        public IEnumerator RolePortal_SeparatesTeacherAndStudentNavigation()
+        public IEnumerator RolePortal_UsesExclusiveScreensAndWorldSpaceKeyboard()
         {
             SceneManager.LoadScene("MainScene");
             yield return null;
             yield return null;
+            var portal = Object.FindFirstObjectByType<RolePortalController>();
+            Assert.NotNull(portal);
+            Assert.AreEqual(PortalScreen.RoleSelection, portal.CurrentScreen);
+            Assert.IsFalse(FindButtonIncludingInactive("Start Button").gameObject.activeInHierarchy,
+                "El Welcome legado debe quedar oculto tras instalar el portal.");
             var teacher = GameObject.Find("Profesor")?.GetComponent<Button>();
             var student = GameObject.Find("Alumno")?.GetComponent<Button>();
             Assert.NotNull(teacher);
             Assert.NotNull(student);
+            var roleScreen = portal.ActivePanel;
             teacher.onClick.Invoke();
-            yield return null;
+            Assert.IsFalse(roleScreen.gameObject.activeSelf);
+            Assert.IsFalse(roleScreen.GetComponent<CanvasGroup>().blocksRaycasts,
+                "Una pantalla oculta no debe interceptar raycasts XR.");
+            Assert.AreEqual(PortalScreen.TeacherDashboard, portal.CurrentScreen);
             Assert.NotNull(GameObject.Find("Crear asignatura"));
             Assert.NotNull(GameObject.Find("Crear examen"));
             Assert.NotNull(GameObject.Find("Editar preguntas"));
+
+            var input = GameObject.Find("Nombre de asignatura").GetComponent<TMPro.TMP_InputField>();
+            input.onSelect.Invoke(string.Empty);
+            Assert.IsTrue(portal.Keyboard.IsOpen);
+            portal.Keyboard.InputCharacter("Asignatura teclado XR");
+            portal.Keyboard.Close(true);
+            Assert.AreEqual("Asignatura teclado XR", input.text);
+            var previousCount = portal.Catalog.subjects.Count;
+            GameObject.Find("Crear asignatura").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(previousCount + 1, portal.Catalog.subjects.Count);
+            Assert.IsTrue(portal.Catalog.subjects.Exists(item => item.name == "Asignatura teclado XR"));
+            GameObject.Find("Siguiente examen").GetComponent<Button>().onClick.Invoke();
+
             GameObject.Find("Editar preguntas").GetComponent<Button>().onClick.Invoke();
-            yield return null;
             Assert.NotNull(GameObject.Find("Guardar borrador"));
             Assert.NotNull(GameObject.Find("Delete Question"));
             GameObject.Find("Volver").GetComponent<Button>().onClick.Invoke();
-            yield return null;
-            GameObject.Find("Cambiar rol").GetComponent<Button>().onClick.Invoke();
-            yield return null;
+            GameObject.Find("Volver").GetComponent<Button>().onClick.Invoke();
             GameObject.Find("Alumno").GetComponent<Button>().onClick.Invoke();
-            yield return null;
+            Assert.AreEqual(PortalScreen.StudentDashboard, portal.CurrentScreen);
             Assert.IsNull(GameObject.Find("Crear asignatura"),
                 "El alumno no debe ver controles administrativos.");
             Assert.IsNull(GameObject.Find("Editar preguntas"));
-            Assert.NotNull(GameObject.Find("Siguiente examen"));
+            GameObject.Find("Elegir examen").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(PortalScreen.ExamSelection, portal.CurrentScreen);
+            Assert.NotNull(GameObject.Find("Examen siguiente"));
+            GameObject.Find("Comenzar examen").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(PortalScreen.Quiz, portal.CurrentScreen);
+            Assert.AreEqual(GamePhase.Quiz, Object.FindFirstObjectByType<QuizGameController>().Phase);
         }
 
         [UnityTest]
@@ -50,7 +75,7 @@ namespace VRPuzzleAcademy.Tests
         {
             SceneManager.LoadScene("MainScene");
             yield return null;
-            var button = GameObject.Find("Start Button").GetComponent<Button>();
+            var button = FindButtonIncludingInactive("Start Button");
             var controller = GameObject.Find("Welcome Panel").GetComponent<QuizGameController>();
             Assert.AreEqual(GamePhase.Welcome, controller.Phase);
             Assert.AreEqual(0, Object.FindObjectsByType<PuzzlePiece>(FindObjectsSortMode.None).Length);
@@ -157,7 +182,7 @@ namespace VRPuzzleAcademy.Tests
             SceneManager.LoadScene("MainScene");
             yield return null;
             var game = GameObject.Find("Welcome Panel").GetComponent<QuizGameController>();
-            GameObject.Find("Start Button").GetComponent<Button>().onClick.Invoke();
+            FindButtonIncludingInactive("Start Button").onClick.Invoke();
             Assert.AreEqual(GamePhase.Quiz, game.Phase);
             var stage = game.CurrentPuzzle;
             Assert.NotNull(stage);
@@ -191,6 +216,14 @@ namespace VRPuzzleAcademy.Tests
             yield return null;
             Assert.AreEqual(GamePhase.Welcome, game.Phase);
             Assert.AreEqual(0, Object.FindObjectsByType<PuzzlePiece>(FindObjectsSortMode.None).Length);
+        }
+
+        private static Button FindButtonIncludingInactive(string name)
+        {
+            foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include,
+                         FindObjectsSortMode.None))
+                if (button.name == name) return button;
+            return null;
         }
 
         [UnityTest]

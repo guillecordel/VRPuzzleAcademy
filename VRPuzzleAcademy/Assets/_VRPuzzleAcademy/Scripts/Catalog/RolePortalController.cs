@@ -7,12 +7,15 @@ using VRPuzzleAcademy.Quiz;
 
 namespace VRPuzzleAcademy.Catalog
 {
+    public enum PortalScreen { RoleSelection, TeacherDashboard, StudentDashboard, ExamSelection, ExamEditor, Quiz }
+
     public sealed class RolePortalController : MonoBehaviour
     {
         private QuizGameController game;
         private LocalRoleAuthorization authorization;
         private CatalogRepository repository;
         private RectTransform panel;
+        private CanvasGroup panelGroup;
         private TMP_Text status;
         private TMP_InputField subjectName;
         private TMP_InputField examTitle;
@@ -25,6 +28,11 @@ namespace VRPuzzleAcademy.Catalog
         private TMP_InputField explanationInput;
         private int selectedCorrectIndex = -1;
         private bool deleteArmed;
+
+        public PortalScreen CurrentScreen { get; private set; }
+        public RectTransform ActivePanel => panel;
+        public WorldSpaceKeyboard Keyboard { get; private set; }
+        public EducationCatalog Catalog => repository?.Catalog;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -54,64 +62,91 @@ namespace VRPuzzleAcademy.Catalog
                 Debug.LogError($"[CATALOG IMPORT] {importError}", this);
             else if (imported > 0)
                 CatalogPersistence.TrySave(CatalogPersistence.DefaultPath, catalog, out _);
+            CreateKeyboard();
+            game.ReturnedToWelcome += ShowRoleSelection;
             ShowRoleSelection();
         }
 
-        private void ShowRoleSelection()
+        private void OnDestroy()
         {
-            CreatePanel("Selecciona tu modo");
-            CreateButton("Profesor", new Vector2(0f, 70f), () =>
+            if (game != null) game.ReturnedToWelcome -= ShowRoleSelection;
+        }
+
+        public void ShowRoleSelection()
+        {
+            game.SetWelcomeScreenVisible(false);
+            CreatePanel("Elige cómo quieres entrar", PortalScreen.RoleSelection, new Vector2(940f, 690f));
+            CreateTextOnPanel("Profesor crea y publica contenidos. Alumno juega exámenes publicados.",
+                new Vector2(0f, 165f), 27f, new Vector2(820f, 80f));
+            CreateButton("Profesor", new Vector2(0f, 55f), () =>
             {
                 authorization.Select(UserRole.Teacher);
                 ShowTeacherPanel();
-            });
-            CreateButton("Alumno", new Vector2(0f, -40f), () =>
+            }, new Vector2(480f, 82f));
+            CreateButton("Alumno", new Vector2(0f, -55f), () =>
             {
                 authorization.Select(UserRole.Student);
-                ShowStudentPanel();
-            });
-            SetStatus("La selección local organiza la navegación; no sustituye una autenticación real.");
+                ShowStudentDashboard();
+            }, new Vector2(480f, 82f));
+            SetStatus("Selecciona un perfil para continuar.");
         }
 
-        private void ShowStudentPanel()
+        private void ShowStudentDashboard()
         {
-            CreatePanel("Modo Alumno");
+            CreatePanel("Modo Alumno", PortalScreen.StudentDashboard, new Vector2(940f, 690f));
+            CreateTextOnPanel("Consulta las asignaturas publicadas y elige un examen.",
+                new Vector2(0f, 135f), 28f, new Vector2(820f, 80f));
+            CreateButton("Elegir examen", new Vector2(0f, 25f), ShowStudentExamSelection, new Vector2(500f, 82f));
+            CreateButton("Volver", new Vector2(0f, -90f), ShowRoleSelection, new Vector2(360f, 72f), true);
+            SetStatus("Los controles de edición solo están disponibles en modo Profesor.");
+        }
+
+        private void ShowStudentExamSelection()
+        {
+            CreatePanel("Selecciona un examen", PortalScreen.ExamSelection, new Vector2(940f, 720f));
             var subjects = repository.PublishedSubjects();
-            selectedSubject = subjects.FirstOrDefault();
-            selectedExam = selectedSubject == null ? null : repository.PublishedExams(selectedSubject.id).FirstOrDefault();
-            CreateButton("Siguiente examen", new Vector2(0f, 70f), SelectNextPublishedExam);
-            CreateButton("Elegir y volver a bienvenida", new Vector2(0f, -35f), StartSelectedExam);
-            CreateButton("Cambiar rol", new Vector2(0f, -140f), ShowRoleSelection);
+            if (selectedExam == null || selectedExam.status != ExamStatus.Published)
+            {
+                selectedSubject = subjects.FirstOrDefault();
+                selectedExam = selectedSubject == null ? null : repository.PublishedExams(selectedSubject.id).FirstOrDefault();
+            }
+            CreateButton("Examen anterior", new Vector2(-230f, 70f), () => SelectPublishedExam(-1), new Vector2(380f, 76f));
+            CreateButton("Examen siguiente", new Vector2(230f, 70f), () => SelectPublishedExam(1), new Vector2(380f, 76f));
+            CreateButton("Comenzar examen", new Vector2(0f, -45f), StartSelectedExam, new Vector2(500f, 82f));
+            CreateButton("Volver", new Vector2(0f, -150f), ShowStudentDashboard, new Vector2(340f, 68f), true);
             RefreshSelectionStatus();
         }
 
         private void ShowTeacherPanel()
         {
-            CreatePanel("Panel Profesor");
-            subjectName = CreateInput("Nombre de asignatura", new Vector2(-190f, 110f));
-            examTitle = CreateInput("Título del examen", new Vector2(190f, 110f));
-            CreateButton("Crear asignatura", new Vector2(-190f, 25f), CreateSubject);
-            CreateButton("Crear examen", new Vector2(190f, 25f), CreateExam);
-            CreateButton("Siguiente examen", new Vector2(-190f, -65f), SelectNextTeacherExam);
-            CreateButton("Publicar / despublicar", new Vector2(190f, -65f), TogglePublished);
-            CreateButton("Editar preguntas", new Vector2(-190f, -155f), ShowQuestionEditor);
-            CreateButton("Probar examen", new Vector2(190f, -155f), StartSelectedExam);
-            CreateButton("Cambiar rol", new Vector2(0f, -225f), ShowRoleSelection, new Vector2(280f, 54f));
-            selectedSubject = repository.Catalog.subjects.FirstOrDefault();
-            selectedExam = selectedSubject?.exams.FirstOrDefault();
+            CreatePanel("Panel Profesor", PortalScreen.TeacherDashboard, new Vector2(1060f, 820f));
+            subjectName = CreateInput("Nombre de asignatura", new Vector2(-250f, 190f), new Vector2(470f, 68f));
+            examTitle = CreateInput("Título del examen", new Vector2(250f, 190f), new Vector2(470f, 68f));
+            CreateButton("Crear asignatura", new Vector2(-250f, 100f), CreateSubject, new Vector2(420f, 70f));
+            CreateButton("Renombrar asignatura", new Vector2(250f, 100f), RenameSubject, new Vector2(420f, 70f));
+            CreateButton("Crear examen", new Vector2(-250f, 10f), CreateExam, new Vector2(420f, 70f));
+            CreateButton("Siguiente examen", new Vector2(250f, 10f), () => SelectTeacherExam(1), new Vector2(420f, 70f));
+            CreateButton("Editar preguntas", new Vector2(-250f, -80f), ShowQuestionEditor, new Vector2(420f, 70f));
+            CreateButton("Publicar / despublicar", new Vector2(250f, -80f), TogglePublished, new Vector2(420f, 70f));
+            CreateButton("Probar examen", new Vector2(-250f, -170f), StartSelectedExam, new Vector2(420f, 70f));
+            CreateButton("Volver", new Vector2(250f, -170f), ShowRoleSelection, new Vector2(420f, 70f), true);
+            selectedSubject ??= repository.Catalog.subjects.FirstOrDefault();
+            selectedExam ??= selectedSubject?.exams.FirstOrDefault();
             RefreshSelectionStatus();
         }
 
         private void CreateSubject()
         {
             var created = repository.CreateSubject(subjectName.text, null, out var error);
-            if (created != null)
-            {
-                selectedSubject = created;
-                selectedExam = null;
-                Save();
-            }
+            if (created != null) { selectedSubject = created; selectedExam = null; Save(); }
             SetStatus(error ?? $"Asignatura creada: {created.name}.");
+        }
+
+        private void RenameSubject()
+        {
+            if (selectedSubject == null) { SetStatus("Selecciona una asignatura."); return; }
+            if (repository.RenameSubject(selectedSubject.id, subjectName.text, out var error)) Save();
+            SetStatus(error ?? $"Asignatura renombrada: {selectedSubject.name}.");
         }
 
         private void CreateExam()
@@ -119,7 +154,7 @@ namespace VRPuzzleAcademy.Catalog
             if (selectedSubject == null) { SetStatus("Crea o selecciona una asignatura."); return; }
             var created = repository.CreateExam(selectedSubject.id, examTitle.text, null, out var error);
             if (created != null) { selectedExam = created; Save(); }
-            SetStatus(error ?? "Examen borrador creado. Importa o edita sus preguntas en la herramienta de autoría.");
+            SetStatus(error ?? "Examen borrador creado. Añade y revisa sus preguntas antes de publicarlo.");
         }
 
         private void TogglePublished()
@@ -130,25 +165,26 @@ namespace VRPuzzleAcademy.Catalog
             SetStatus(error ?? (publish ? "Examen publicado." : "Examen despublicado."));
         }
 
-        private void SelectNextPublishedExam()
+        private void SelectPublishedExam(int offset)
         {
-            var all = repository.PublishedSubjects()
-                .SelectMany(subject => repository.PublishedExams(subject.id).Select(exam => (subject, exam))).ToArray();
-            SelectNext(all);
+            var all = repository.PublishedSubjects().SelectMany(subject =>
+                repository.PublishedExams(subject.id).Select(exam => (subject, exam))).ToArray();
+            SelectNext(all, offset);
         }
 
-        private void SelectNextTeacherExam()
+        private void SelectTeacherExam(int offset)
         {
-            var all = repository.Catalog.subjects
-                .SelectMany(subject => subject.exams.Select(exam => (subject, exam))).ToArray();
-            SelectNext(all);
+            var all = repository.Catalog.subjects.SelectMany(subject =>
+                subject.exams.Select(exam => (subject, exam))).ToArray();
+            SelectNext(all, offset);
         }
 
-        private void SelectNext((SubjectRecord subject, ExamRecord exam)[] all)
+        private void SelectNext((SubjectRecord subject, ExamRecord exam)[] all, int offset)
         {
             if (all.Length == 0) { selectedExam = null; SetStatus("No hay exámenes disponibles."); return; }
             var index = System.Array.FindIndex(all, item => item.exam == selectedExam);
-            var next = all[(index + 1) % all.Length];
+            if (index < 0) index = offset > 0 ? -1 : 0;
+            var next = all[(index + offset + all.Length) % all.Length];
             selectedSubject = next.subject;
             selectedExam = next.exam;
             RefreshSelectionStatus();
@@ -156,56 +192,53 @@ namespace VRPuzzleAcademy.Catalog
 
         private void StartSelectedExam()
         {
-            if (selectedSubject == null || selectedExam == null)
-            {
-                SetStatus("Selecciona un examen disponible.");
-                return;
-            }
+            if (selectedSubject == null || selectedExam == null) { SetStatus("Selecciona un examen disponible."); return; }
             if (!CatalogRules.TryValidateExam(selectedExam, selectedSubject.id, true, out var error) ||
                 !game.ConfigureExternalBank(selectedExam.ToQuizBank(selectedSubject.name), out error))
             {
                 SetStatus(error);
                 return;
             }
-            panel.gameObject.SetActive(false);
+            DisableCurrentPanel();
+            if (!game.StartQuiz())
+            {
+                panel.gameObject.SetActive(true);
+                panelGroup.interactable = true;
+                panelGroup.blocksRaycasts = true;
+                SetStatus("No se pudo iniciar el cuestionario.");
+                return;
+            }
+            CurrentScreen = PortalScreen.Quiz;
         }
 
         private void ShowQuestionEditor()
         {
             if (selectedExam == null) { SetStatus("Selecciona o crea un examen."); return; }
-            selectedQuestionIndex = Mathf.Clamp(selectedQuestionIndex, 0,
-                Mathf.Max(0, selectedExam.questions.Count - 1));
-            CreatePanel("Editor de preguntas");
-            questionPrompt = CreateInput("Enunciado", new Vector2(0f, 145f), new Vector2(690f, 54f));
+            selectedQuestionIndex = Mathf.Clamp(selectedQuestionIndex, 0, Mathf.Max(0, selectedExam.questions.Count - 1));
+            CreatePanel("Editor de preguntas", PortalScreen.ExamEditor, new Vector2(1120f, 900f));
+            questionPrompt = CreateInput("Enunciado", new Vector2(0f, 260f), new Vector2(980f, 72f));
             for (var index = 0; index < 4; index++)
                 answerInputs[index] = CreateInput($"Opción {(char)('A' + index)}",
-                    new Vector2(index % 2 == 0 ? -180f : 180f, 78f - (index / 2) * 62f),
-                    new Vector2(335f, 50f));
-            explanationInput = CreateInput("Explicación opcional", new Vector2(0f, -52f), new Vector2(690f, 50f));
-            CreateButton("Anterior", new Vector2(-260f, -120f), () => SelectQuestion(-1), new Vector2(190f, 52f));
-            CreateButton("Nueva", new Vector2(0f, -120f), AddQuestion, new Vector2(190f, 52f));
-            CreateButton("Siguiente", new Vector2(260f, -120f), () => SelectQuestion(1), new Vector2(190f, 52f));
-            CreateButton("Correcta: sin marcar", new Vector2(-250f, -180f), CycleCorrectAnswer,
-                new Vector2(230f, 52f)).name = "Correct Answer";
-            CreateButton("Guardar borrador", new Vector2(0f, -180f), SaveCurrentQuestion,
-                new Vector2(230f, 52f));
-            CreateButton("Eliminar", new Vector2(250f, -180f), ConfirmDeleteQuestion,
-                new Vector2(230f, 52f)).name = "Delete Question";
-            CreateButton("Subir", new Vector2(-225f, -238f), () => MoveCurrent(-1), new Vector2(170f, 46f));
-            CreateButton("Bajar", new Vector2(-40f, -238f), () => MoveCurrent(1), new Vector2(170f, 46f));
-            CreateButton("Volver", new Vector2(230f, -238f), ShowTeacherPanel, new Vector2(230f, 46f));
+                    new Vector2(index % 2 == 0 ? -250f : 250f, 165f - (index / 2) * 90f), new Vector2(470f, 68f));
+            explanationInput = CreateInput("Explicación opcional", new Vector2(0f, -20f), new Vector2(980f, 68f));
+            CreateButton("Anterior", new Vector2(-350f, -110f), () => SelectQuestion(-1), new Vector2(270f, 64f));
+            CreateButton("Nueva", new Vector2(0f, -110f), AddQuestion, new Vector2(270f, 64f));
+            CreateButton("Siguiente", new Vector2(350f, -110f), () => SelectQuestion(1), new Vector2(270f, 64f));
+            CreateButton("Correcta: sin marcar", new Vector2(-355f, -195f), CycleCorrectAnswer,
+                new Vector2(300f, 64f)).name = "Correct Answer";
+            CreateButton("Guardar borrador", new Vector2(0f, -195f), SaveCurrentQuestion, new Vector2(300f, 64f));
+            CreateButton("Eliminar", new Vector2(355f, -195f), ConfirmDeleteQuestion,
+                new Vector2(300f, 64f), true).name = "Delete Question";
+            CreateButton("Subir", new Vector2(-355f, -275f), () => MoveCurrent(-1), new Vector2(260f, 60f));
+            CreateButton("Bajar", new Vector2(-65f, -275f), () => MoveCurrent(1), new Vector2(260f, 60f));
+            CreateButton("Volver", new Vector2(300f, -275f), ShowTeacherPanel, new Vector2(360f, 60f), true);
             LoadCurrentQuestion();
         }
 
         private void AddQuestion()
         {
             var question = draftEditor.AddQuestion(selectedExam, out var error);
-            if (question != null)
-            {
-                selectedQuestionIndex = selectedExam.questions.Count - 1;
-                deleteArmed = false;
-                LoadCurrentQuestion();
-            }
+            if (question != null) { selectedQuestionIndex = selectedExam.questions.Count - 1; deleteArmed = false; LoadCurrentQuestion(); }
             SetStatus(error ?? "Pregunta nueva añadida al borrador.");
         }
 
@@ -215,12 +248,8 @@ namespace VRPuzzleAcademy.Catalog
             if (current == null) { SetStatus("Añade una pregunta antes de guardar."); return; }
             var answers = answerInputs.Select(input => input.text).ToArray();
             if (!draftEditor.UpdateQuestion(selectedExam, current.id, questionPrompt.text, answers,
-                    selectedCorrectIndex, explanationInput.text, out var error) ||
-                !repository.SaveExam(selectedExam, out error))
-            {
-                SetStatus(error);
-                return;
-            }
+                    selectedCorrectIndex, explanationInput.text, out var error) || !repository.SaveExam(selectedExam, out error))
+            { SetStatus(error); return; }
             Save();
             deleteArmed = false;
             SetStatus($"Borrador guardado · pregunta {selectedQuestionIndex + 1}/{selectedExam.questions.Count}.");
@@ -244,18 +273,9 @@ namespace VRPuzzleAcademy.Catalog
         {
             var current = CurrentQuestion();
             if (current == null) { SetStatus("No hay una pregunta que eliminar."); return; }
-            if (!deleteArmed)
-            {
-                deleteArmed = true;
-                SetStatus("Pulsa Eliminar otra vez para confirmar.");
-                return;
-            }
+            if (!deleteArmed) { deleteArmed = true; SetStatus("Pulsa Eliminar otra vez para confirmar."); return; }
             if (!draftEditor.RemoveQuestion(selectedExam, current.id, true, out var error) ||
-                !repository.SaveExam(selectedExam, out error))
-            {
-                SetStatus(error);
-                return;
-            }
+                !repository.SaveExam(selectedExam, out error)) { SetStatus(error); return; }
             selectedQuestionIndex = Mathf.Clamp(selectedQuestionIndex, 0, Mathf.Max(0, selectedExam.questions.Count - 1));
             Save();
             deleteArmed = false;
@@ -267,17 +287,9 @@ namespace VRPuzzleAcademy.Catalog
         {
             var current = CurrentQuestion();
             var error = current == null ? "No hay una pregunta seleccionada." : null;
-            if (current == null || !draftEditor.MoveQuestion(selectedExam, current.id, offset, out error))
-            {
-                SetStatus(error);
-                return;
-            }
+            if (current == null || !draftEditor.MoveQuestion(selectedExam, current.id, offset, out error)) { SetStatus(error); return; }
             selectedQuestionIndex += offset;
-            if (!repository.SaveExam(selectedExam, out error))
-            {
-                SetStatus(error);
-                return;
-            }
+            if (!repository.SaveExam(selectedExam, out error)) { SetStatus(error); return; }
             Save();
             LoadCurrentQuestion();
             SetStatus(error ?? "Orden actualizado.");
@@ -291,8 +303,7 @@ namespace VRPuzzleAcademy.Catalog
             var current = CurrentQuestion();
             questionPrompt.text = current?.prompt ?? string.Empty;
             for (var index = 0; index < 4; index++)
-                answerInputs[index].text = current?.answers != null && current.answers.Length == 4
-                    ? current.answers[index] : string.Empty;
+                answerInputs[index].text = current?.answers != null && current.answers.Length == 4 ? current.answers[index] : string.Empty;
             explanationInput.text = current?.explanation ?? string.Empty;
             selectedCorrectIndex = current?.correctIndex ?? -1;
             RefreshCorrectButton();
@@ -302,10 +313,8 @@ namespace VRPuzzleAcademy.Catalog
 
         private void RefreshCorrectButton()
         {
-            var button = panel.Find("Correct Answer")?.GetComponent<Button>();
-            var label = button?.GetComponentInChildren<TMP_Text>();
-            if (label != null) label.text = selectedCorrectIndex < 0 ? "Correcta: sin marcar" :
-                $"Correcta: {(char)('A' + selectedCorrectIndex)}";
+            var label = panel.Find("Correct Answer")?.GetComponentInChildren<TMP_Text>();
+            if (label != null) label.text = selectedCorrectIndex < 0 ? "Correcta: sin marcar" : $"Correcta: {(char)('A' + selectedCorrectIndex)}";
         }
 
         private void RefreshSelectionStatus() => SetStatus(selectedExam == null ? "No hay examen seleccionado." :
@@ -313,39 +322,62 @@ namespace VRPuzzleAcademy.Catalog
 
         private void Save()
         {
-            if (!CatalogPersistence.TrySave(CatalogPersistence.DefaultPath, repository.Catalog, out var error))
-                SetStatus(error);
+            if (!CatalogPersistence.TrySave(CatalogPersistence.DefaultPath, repository.Catalog, out var error)) SetStatus(error);
         }
 
-        private void CreatePanel(string title)
+        private void CreateKeyboard()
         {
-            if (panel != null) Destroy(panel.gameObject);
-            var root = new GameObject("Role Portal", typeof(RectTransform), typeof(Image));
+            var root = new GameObject("Teclado virtual", typeof(RectTransform), typeof(Image), typeof(WorldSpaceKeyboard));
+            Keyboard = root.GetComponent<WorldSpaceKeyboard>();
+            Keyboard.Initialize(transform);
+        }
+
+        private void CreatePanel(string title, PortalScreen screen, Vector2 size)
+        {
+            if (Keyboard != null && Keyboard.IsOpen) Keyboard.Close(true);
+            DisableCurrentPanel();
+            var root = new GameObject($"Pantalla {screen}", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
             root.transform.SetParent(transform, false);
             panel = root.GetComponent<RectTransform>();
-            panel.sizeDelta = new Vector2(760f, 660f);
-            root.GetComponent<Image>().color = new Color(.035f, .06f, .12f, .98f);
-            var heading = CreateText(title, new Vector2(0f, 285f), 42f);
+            panelGroup = root.GetComponent<CanvasGroup>();
+            panel.sizeDelta = size;
+            root.GetComponent<Image>().color = new Color(.025f, .055f, .105f, .99f);
+            var heading = CreateText(title, new Vector2(0f, size.y * .5f - 58f), 43f, new Vector2(size.x - 100f, 70f));
             heading.transform.SetParent(panel, false);
-            status = CreateText(string.Empty, new Vector2(0f, -292f), 21f);
-            status.rectTransform.sizeDelta = new Vector2(700f, 70f);
+            status = CreateText(string.Empty, new Vector2(0f, -size.y * .5f + 52f), 23f, new Vector2(size.x - 100f, 72f));
             status.transform.SetParent(panel, false);
             panel.SetAsLastSibling();
+            CurrentScreen = screen;
+        }
+
+        private void DisableCurrentPanel()
+        {
+            if (panel == null) return;
+            panelGroup.interactable = false;
+            panelGroup.blocksRaycasts = false;
+            panel.gameObject.SetActive(false);
+            Destroy(panel.gameObject);
         }
 
         private Button CreateButton(string caption, Vector2 position, UnityEngine.Events.UnityAction action,
-            Vector2? size = null)
+            Vector2? size = null, bool secondary = false)
         {
             var go = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(panel, false);
             var rect = go.GetComponent<RectTransform>();
             rect.anchoredPosition = position;
-            rect.sizeDelta = size ?? new Vector2(320f, 72f);
-            go.GetComponent<Image>().color = new Color(.12f, .42f, .78f);
+            rect.sizeDelta = size ?? new Vector2(380f, 72f);
+            var normal = secondary ? new Color(.30f, .20f, .25f) : new Color(.09f, .42f, .76f);
+            go.GetComponent<Image>().color = normal;
             var button = go.GetComponent<Button>();
             button.onClick.AddListener(action);
-            var label = CreateText(caption, Vector2.zero, 25f);
-            label.rectTransform.sizeDelta = rect.sizeDelta;
+            var colors = button.colors;
+            colors.normalColor = normal;
+            colors.highlightedColor = new Color(.18f, .64f, .94f);
+            colors.pressedColor = new Color(.04f, .23f, .42f);
+            colors.selectedColor = colors.highlightedColor;
+            button.colors = colors;
+            var label = CreateText(caption, Vector2.zero, 26f, rect.sizeDelta);
             label.raycastTarget = false;
             label.transform.SetParent(go.transform, false);
             return button;
@@ -357,22 +389,32 @@ namespace VRPuzzleAcademy.Catalog
             go.transform.SetParent(panel, false);
             var rect = go.GetComponent<RectTransform>();
             rect.anchoredPosition = position;
-            rect.sizeDelta = size ?? new Vector2(330f, 60f);
-            go.GetComponent<Image>().color = new Color(.15f, .18f, .24f);
-            var text = CreateText(string.Empty, Vector2.zero, 22f);
-            text.rectTransform.sizeDelta = new Vector2(rect.sizeDelta.x - 30f, rect.sizeDelta.y - 5f);
+            rect.sizeDelta = size ?? new Vector2(430f, 68f);
+            go.GetComponent<Image>().color = new Color(.12f, .17f, .24f);
+            var text = CreateText(string.Empty, Vector2.zero, 24f, new Vector2(rect.sizeDelta.x - 34f, rect.sizeDelta.y - 8f));
+            text.alignment = TextAlignmentOptions.MidlineLeft;
             text.transform.SetParent(go.transform, false);
-            var hint = CreateText(placeholder, Vector2.zero, 20f);
-            hint.color = new Color(.7f, .7f, .7f);
-            hint.rectTransform.sizeDelta = text.rectTransform.sizeDelta;
+            var hint = CreateText(placeholder, Vector2.zero, 22f, text.rectTransform.sizeDelta);
+            hint.color = new Color(.72f, .76f, .82f);
+            hint.alignment = TextAlignmentOptions.MidlineLeft;
             hint.transform.SetParent(go.transform, false);
             var input = go.GetComponent<TMP_InputField>();
             input.textComponent = text;
             input.placeholder = hint;
+            input.shouldHideSoftKeyboard = true;
+            input.shouldHideMobileInput = true;
+            input.onSelect.AddListener(_ => Keyboard.Open(input, panelGroup));
             return input;
         }
 
-        private static TextMeshProUGUI CreateText(string value, Vector2 position, float size)
+        private TMP_Text CreateTextOnPanel(string value, Vector2 position, float size, Vector2 dimensions)
+        {
+            var text = CreateText(value, position, size, dimensions);
+            text.transform.SetParent(panel, false);
+            return text;
+        }
+
+        private static TextMeshProUGUI CreateText(string value, Vector2 position, float size, Vector2 dimensions)
         {
             var go = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             var text = go.GetComponent<TextMeshProUGUI>();
@@ -381,7 +423,8 @@ namespace VRPuzzleAcademy.Catalog
             text.color = Color.white;
             text.alignment = TextAlignmentOptions.Center;
             text.rectTransform.anchoredPosition = position;
-            text.rectTransform.sizeDelta = new Vector2(680f, 60f);
+            text.rectTransform.sizeDelta = dimensions;
+            text.textWrappingMode = TextWrappingModes.Normal;
             return text;
         }
 
