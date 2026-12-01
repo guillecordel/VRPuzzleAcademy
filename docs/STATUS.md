@@ -1,5 +1,31 @@
 # Estado del proyecto
 
+## M5.1: recuperación de interfaz e importación de catálogo (2026-12-02)
+
+- La prueba física de v0.5.0 confirmó superposición entre el portal y Welcome,
+  ausencia de entrada de texto utilizable en Quest 2, controles apretados y el
+  mensaje histórico `¡Interacción detectada!`. M3/M4 permanecen sin cambios.
+- El portal usa ahora pantallas excluyentes: selección de rol, panel de rol,
+  selección/editor y Quiz. Antes de cambiar, el panel anterior se desactiva y
+  deja de bloquear raycasts. Alumno inicia directamente el examen seleccionado.
+- El editor incorpora un teclado World Space reutilizable, accionable por el
+  XRUIInputModule existente con manos o mandos. Cubre nombres, títulos,
+  enunciados, opciones y explicaciones; su funcionamiento físico en Quest 2
+  todavía debe comprobarse.
+- Corregida la bandeja de importación: un catálogo vacío o un examen individual
+  ya no se marca como importado. El original se conserva y se genera
+  `catalog-import.json.error.txt`. Solo una fusión con exámenes nuevos recibe
+  sufijo `.imported-*`.
+- Preparado `catalog-import.json` en la raíz: añade la asignatura **Prueba de
+  importación M5**, el examen publicado **Examen de prueba JSON** y seis
+  preguntas, sin incluir ni reemplazar los dos contenidos iniciales.
+- Unity 6000.3.27f2 ejecutó **54/54 EditMode** y **7/7 PlayMode**, sin fallos,
+  omitidas ni inconclusas. APK generado con resultado `Success`:
+  `Builds/Android/VRPuzzleAcademy-Quest2-v0.5.1-m5-ui-fix.apk`, SHA-256
+  `4e3e5def71e34d768132f6af6b0a4174b600280d72496fbdbb4c01f8e7505c33`.
+  `aapt` confirma 0.5.1/código 9, package original, SDK 32/34 y ARM64;
+  `apksigner` verifica firma v2. Falta la aceptación física de interfaz y teclado.
+
 ## M5: editor e importación offline preparados para Quest 2 (2026-12-01)
 
 - El portal Profesor incorpora edición de preguntas: alta, enunciado, cuatro

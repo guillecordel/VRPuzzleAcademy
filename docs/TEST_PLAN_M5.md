@@ -1,5 +1,38 @@
 # Plan de pruebas M5 — autoría, roles y persistencia
 
+## Verificación M5.1 ejecutada
+
+- Unity 6000.3.27f2, copia aislada: **54/54 EditMode** y **7/7 PlayMode**;
+  cero fallos, omisiones o inconclusas. Resultados:
+  `/tmp/vrpa-m5-ui-editmode.xml` y `/tmp/vrpa-m5-ui-playmode.xml`.
+- Se verificó el `catalog-import.json` entregado contra el schema real, la
+  fusión aditiva hasta 3 asignaturas/3 exámenes, el rechazo preservando el
+  archivo original, pantallas excluyentes, raycasts bloqueados, edición con
+  teclado, guardado de asignatura e inicio funcional del Quiz.
+- El teclado mediante manos/mandos y su ergonomía requieren prueba física.
+
+## Importar el catálogo de prueba en Quest 2
+
+1. Instalar M5.1 con `adb install -r`; `-r` conserva
+   `education-catalog-v1.json`.
+2. Detener la aplicación, crear la bandeja y copiar el archivo de la raíz.
+3. Iniciar una vez, esperar a que procese y extraer el catálogo persistente.
+4. El `jq` final debe informar `subjects: 3`, `exams: 3`, y mostrar el nuevo
+   título. El archivo de bandeja solo se renombra `.imported-*` si tuvo éxito;
+   ante rechazo permanece y aparece `.error.txt`.
+
+```bash
+adb install -r VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.5.1-m5-ui-fix.apk
+adb shell am force-stop com.vrpuzzleacademy.game
+adb shell mkdir -p /sdcard/Android/data/com.vrpuzzleacademy.game/files/Import
+adb push catalog-import.json /sdcard/Android/data/com.vrpuzzleacademy.game/files/Import/catalog-import.json
+adb shell monkey -p com.vrpuzzleacademy.game -c android.intent.category.LAUNCHER 1
+sleep 5
+adb shell am force-stop com.vrpuzzleacademy.game
+adb pull /sdcard/Android/data/com.vrpuzzleacademy.game/files/education-catalog-v1.json ./education-catalog-v1-after-import.json
+jq '{subjects:(.subjects|length),exams:([.subjects[].exams[]]|length),imported:[.subjects[]|select(.id=="m5-import-subject-accessibility")|{name,exams:[.exams[]|{title,status,questions:(.questions|length)}]}]}' education-catalog-v1-after-import.json
+```
+
 ## Automatización ejecutada
 
 - Unity 6000.3.27f2, copia aislada: **52/52 EditMode**, 0 fallos, 0 omitidas,

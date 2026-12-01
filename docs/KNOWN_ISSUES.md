@@ -1,5 +1,25 @@
 # Incidencias conocidas
 
+## K-030 — Teclado World Space M5.1 pendiente de validación física
+
+- Fecha: 2026-12-02. Fase: M5.1. Severidad: gate físico.
+- El teclado reutilizable y la navegación exclusiva pasan PlayMode, pero falta
+  comprobar con Meta Quest 2 la selección de `TMP_InputField`, escritura,
+  borrado, aceptar/cancelar y comodidad mediante índice y ambos mandos.
+- La alternativa de overlay del sistema Meta exige Meta XR Core SDK/OVRManager,
+  dependencias ausentes en esta arquitectura OpenXR y cuya incorporación
+  contradiría la restricción de no cambiar paquetes XR. Se mantiene XRI 3.3.2.
+
+## K-029 — Importaciones rechazadas se marcaban como procesadas
+
+- Fecha: 2026-12-02. Fase: M5. Severidad: alta. Estado: corregida.
+- Un JSON de examen individual se deserializaba como catálogo vacío; la fusión
+  añadía cero exámenes y aun así el archivo recibía sufijo `.imported-*`.
+- `TryMerge` exige ahora al menos un ID de examen nuevo. Ante rechazo conserva
+  `catalog-import.json` y escribe `.error.txt`; el renombrado se reserva al
+  éxito. Una prueba usa el archivo de transferencia final y confirma 3
+  asignaturas/3 exámenes al combinarlo con los dos iniciales.
+
 ## K-026 — Selección local de Profesor no autentica identidad
 
 - Fecha: 2026-11-30. Fase: M5. Severidad: alta para despliegue no supervisado.

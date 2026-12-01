@@ -1,5 +1,20 @@
 # Registro de cambios
 
+## 2026-12-02 — M5.1 interfaz XR e importación explícita
+
+- Separadas las pantallas de rol, paneles, selección, editor y Quiz; los paneles
+  ocultos desactivan interacción y raycasts antes de destruirse.
+- Añadido teclado World Space para editar todos los campos del profesor con el
+  sistema XR UI existente, sin paquetes nuevos ni cambios en MainScene/rig.
+- Ampliados tamaños, separación, contraste, estados de botón y navegación Volver.
+- El botón de inicio conserva feedback y log, pero ya no escribe el mensaje
+  `¡Interacción detectada!` en la experiencia normal.
+- Corregida la falsa importación de catálogos sin exámenes nuevos y añadido
+  `catalog-import.json` compatible con un examen publicado de accesibilidad.
+- Verificación: 54/54 EditMode y 7/7 PlayMode. Build Android ARM64/IL2CPP
+  `VRPuzzleAcademy-Quest2-v0.5.1-m5-ui-fix.apk`, versión 0.5.1/código 9,
+  SHA-256 `4e3e5def71e34d768132f6af6b0a4174b600280d72496fbdbb4c01f8e7505c33`.
+
 ## 2026-12-01 — M5 editor, importadores y APK 0.5.0
 
 - Añadido editor VR de preguntas para Profesor con cuatro opciones, respuesta
