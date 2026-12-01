@@ -1,6 +1,11 @@
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
 using NUnit.Framework;
+using UnityEngine;
+using VRPuzzleAcademy.Authoring;
 using VRPuzzleAcademy.Catalog;
 
 namespace VRPuzzleAcademy.Tests
@@ -100,6 +105,142 @@ namespace VRPuzzleAcademy.Tests
             Assert.IsTrue(CatalogRules.TryValidateExam(catalog.subjects[0].exams[0], "subject", true, out error), error);
         }
 
+        [Test]
+        public void DraftEditor_CreatesUpdatesMovesAndRequiresDeleteConfirmation()
+        {
+            var authorization = new LocalRoleAuthorization();
+            authorization.Select(UserRole.Teacher);
+            var editor = new ExamDraftEditor(authorization);
+            var exam = new ExamRecord { id = "draft", subjectId = "subject", title = "Borrador" };
+            var first = editor.AddQuestion(exam, out var error);
+            var second = editor.AddQuestion(exam, out error);
+            Assert.NotNull(first, error);
+            Assert.IsTrue(editor.UpdateQuestion(exam, first.id, "Enunciado",
+                new[] { "A", "B", "C", "D" }, 2, "Explicación", out error), error);
+            Assert.AreEqual("C", first.answers[first.correctIndex]);
+            Assert.IsTrue(editor.MoveQuestion(exam, second.id, -1, out error), error);
+            Assert.AreEqual(second.id, exam.questions[0].id);
+            Assert.IsFalse(editor.RemoveQuestion(exam, second.id, false, out error));
+            StringAssert.Contains("Confirma", error);
+            Assert.IsTrue(editor.RemoveQuestion(exam, second.id, true, out error), error);
+            Assert.AreEqual(1, exam.questions.Count);
+            Assert.AreEqual(ExamStatus.Draft, exam.status);
+        }
+
+        [Test]
+        public void Draft_AllowsManualCorrectionButPublicationRequiresCompleteQuestions()
+        {
+            var catalog = CatalogWithPublishedExam();
+            var exam = catalog.subjects[0].exams[0];
+            exam.status = ExamStatus.Draft;
+            exam.questions[0].prompt = string.Empty;
+            exam.questions[0].correctIndex = -1;
+            Assert.IsTrue(CatalogRules.TryValidateExam(exam, "subject", false, out var error), error);
+            Assert.IsFalse(CatalogRules.TryValidateExam(exam, "subject", true, out error));
+            StringAssert.Contains("falta enunciado", error);
+        }
+
+        [Test]
+        public void JsonImporter_AcceptsCatalogExamAndRejectsMalformedJson()
+        {
+            var document = new ExamImportDocument
+            {
+                subjectName = "Interfaces", exam = CatalogWithPublishedExam().subjects[0].exams[0]
+            };
+            var valid = CatalogJsonImporter.Parse(JsonUtility.ToJson(document));
+            Assert.IsTrue(valid.CanSaveDraft, string.Join("; ", valid.Errors));
+            Assert.AreEqual(6, valid.Exam.questions.Count);
+            Assert.AreEqual(ExamStatus.Draft, valid.Exam.status);
+
+            var invalid = CatalogJsonImporter.Parse("{ esto no es JSON");
+            Assert.IsFalse(invalid.CanSaveDraft);
+            Assert.IsNotEmpty(invalid.Errors);
+        }
+
+        [Test]
+        public void StructuredImporter_KeepsMissingCorrectAnswersAsEditableDraft()
+        {
+            var preview = StructuredQuestionParser.Parse(StructuredExamText(6, false), "Importado", "DOCX");
+            Assert.IsTrue(preview.CanSaveDraft, string.Join("; ", preview.Errors));
+            Assert.IsFalse(preview.CanPublish);
+            Assert.AreEqual(6, preview.Exam.questions.Count);
+            Assert.AreEqual(6, preview.Warnings.Count(message => message.Contains("respuesta correcta")));
+        }
+
+        [Test]
+        public void DocxImporter_ExtractsValidExamAndFlagsAmbiguousOptions()
+        {
+            var directory = NewTemporaryDirectory();
+            try
+            {
+                var validPath = Path.Combine(directory, "valid.docx");
+                WriteDocx(validPath, StructuredExamText(6, true));
+                var valid = DocumentExamImporter.Import(validPath);
+                Assert.IsTrue(valid.CanPublish, string.Join("; ", valid.Errors.Concat(valid.Warnings)));
+                Assert.AreEqual("DOCX", valid.SourceFormat);
+
+                var ambiguousPath = Path.Combine(directory, "ambiguous.docx");
+                WriteDocx(ambiguousPath, "1. Pregunta ambigua\nA. Uno\nB. Dos\nCorrecta: A");
+                var ambiguous = DocumentExamImporter.Import(ambiguousPath);
+                Assert.IsFalse(ambiguous.CanSaveDraft);
+                StringAssert.Contains("deben ser cuatro", string.Join("; ", ambiguous.Errors));
+            }
+            finally { Directory.Delete(directory, true); }
+        }
+
+        [Test]
+        public void PdfImporter_ExtractsTextAndDetectsScannedDocument()
+        {
+            if (!File.Exists("/usr/bin/pdftotext")) Assert.Ignore("pdftotext no está instalado en este host.");
+            var directory = NewTemporaryDirectory();
+            try
+            {
+                var textual = Path.Combine(directory, "textual.pdf");
+                WriteMinimalPdf(textual, StructuredExamText(6, true).Split('\n'));
+                var valid = DocumentExamImporter.ImportPdf(textual, "/usr/bin/pdftotext");
+                Assert.IsTrue(valid.CanPublish, string.Join("; ", valid.Errors.Concat(valid.Warnings)));
+
+                var empty = Path.Combine(directory, "scan.pdf");
+                WriteMinimalPdf(empty, new[] { " " });
+                var scanned = DocumentExamImporter.ImportPdf(empty, "/usr/bin/pdftotext");
+                Assert.IsFalse(scanned.CanSaveDraft);
+                StringAssert.Contains("OCR", string.Join("; ", scanned.Errors));
+            }
+            finally { Directory.Delete(directory, true); }
+        }
+
+        [Test]
+        public void Import_DoesNotOverwriteExistingExamWithoutExplicitCopy()
+        {
+            var authorization = new LocalRoleAuthorization();
+            authorization.Select(UserRole.Teacher);
+            var catalog = CatalogWithPublishedExam();
+            var repository = new CatalogRepository(catalog, authorization);
+            var duplicate = CatalogWithPublishedExam().subjects[0].exams[0];
+            Assert.IsNull(repository.ImportExam("subject", duplicate, false, out var error));
+            StringAssert.Contains("mismo ID", error);
+            var copy = repository.ImportExam("subject", duplicate, true, out error);
+            Assert.NotNull(copy, error);
+            Assert.AreNotEqual("exam", copy.id);
+            Assert.AreEqual(ExamStatus.Draft, copy.status);
+            Assert.AreEqual(2, catalog.subjects[0].exams.Count);
+        }
+
+        [Test]
+        public void CatalogTransfer_MergesOnlyNewIdsAndPreservesPublishedVisibility()
+        {
+            var destination = CatalogWithPublishedExam();
+            var incoming = CatalogWithPublishedExam();
+            incoming.subjects[0].exams.Add(new ExamRecord
+            {
+                id = "new-exam", subjectId = "subject", title = "Nuevo",
+                status = ExamStatus.Published, questions = Questions(6)
+            });
+            Assert.IsTrue(CatalogTransfer.TryMerge(destination, incoming, out var count, out var error), error);
+            Assert.AreEqual(1, count);
+            Assert.AreEqual(2, destination.subjects[0].exams.Count);
+        }
+
         private static EducationCatalog CatalogWithPublishedExam() => new EducationCatalog
         {
             subjects = new List<SubjectRecord>
@@ -128,6 +269,70 @@ namespace VRPuzzleAcademy.Tests
                     answers = new[] { "A", "B", "C", "D" }, correctIndex = i % 4
                 });
             return questions;
+        }
+
+        private static string StructuredExamText(int count, bool includeAnswers)
+        {
+            var builder = new StringBuilder();
+            for (var index = 1; index <= count; index++)
+            {
+                builder.AppendLine($"{index}. Enunciado educativo {index}");
+                builder.AppendLine("A. Opción uno");
+                builder.AppendLine("B. Opción dos");
+                builder.AppendLine("C. Opción tres");
+                builder.AppendLine("D. Opción cuatro");
+                if (includeAnswers) builder.AppendLine("Correcta: B");
+            }
+            return builder.ToString();
+        }
+
+        private static string NewTemporaryDirectory()
+        {
+            var path = Path.Combine(Path.GetTempPath(), "vrpa-m5-import-tests", System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(path);
+            return path;
+        }
+
+        private static void WriteDocx(string path, string text)
+        {
+            using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
+            var entry = archive.CreateEntry("word/document.xml");
+            using var writer = new StreamWriter(entry.Open());
+            writer.Write("<?xml version=\"1.0\"?><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>");
+            foreach (var line in text.Replace("&", "&amp;").Replace("<", "&lt;").Split('\n'))
+                writer.Write($"<w:p><w:r><w:t>{line}</w:t></w:r></w:p>");
+            writer.Write("</w:body></w:document>");
+        }
+
+        private static void WriteMinimalPdf(string path, IEnumerable<string> lines)
+        {
+            var content = new StringBuilder("BT /F1 11 Tf 50 790 Td ");
+            foreach (var line in lines)
+            {
+                var escaped = line.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
+                content.Append($"({escaped}) Tj 0 -14 Td ");
+            }
+            content.Append("ET");
+            var objects = new[]
+            {
+                "<< /Type /Catalog /Pages 2 0 R >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+                $"<< /Length {Encoding.ASCII.GetByteCount(content.ToString())} >>\nstream\n{content}\nendstream"
+            };
+            var pdf = new StringBuilder("%PDF-1.4\n");
+            var offsets = new List<int> { 0 };
+            for (var index = 0; index < objects.Length; index++)
+            {
+                offsets.Add(Encoding.ASCII.GetByteCount(pdf.ToString()));
+                pdf.Append($"{index + 1} 0 obj\n{objects[index]}\nendobj\n");
+            }
+            var xref = Encoding.ASCII.GetByteCount(pdf.ToString());
+            pdf.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+            for (var index = 1; index < offsets.Count; index++) pdf.Append($"{offsets[index]:D10} 00000 n \n");
+            pdf.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+            File.WriteAllBytes(path, Encoding.ASCII.GetBytes(pdf.ToString()));
         }
     }
 }

@@ -1,0 +1,7 @@
+{
+  "name": "VRPuzzleAcademy.Authoring",
+  "rootNamespace": "VRPuzzleAcademy.Authoring",
+  "references": ["VRPuzzleAcademy.Catalog", "VRPuzzleAcademy.Quiz"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

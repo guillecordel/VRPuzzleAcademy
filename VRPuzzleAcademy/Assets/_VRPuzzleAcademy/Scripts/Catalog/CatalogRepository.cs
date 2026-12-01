@@ -86,6 +86,31 @@ namespace VRPuzzleAcademy.Catalog
             return true;
         }
 
+        public ExamRecord ImportExam(string subjectId, ExamRecord imported, bool saveAsCopy,
+            out string error)
+        {
+            error = RequireTeacher();
+            var subject = FindSubject(subjectId);
+            if (error == null && subject == null) error = "Asignatura no encontrada.";
+            if (error == null && imported == null) error = "El examen importado es nulo.";
+            var conflict = imported != null && Catalog.subjects.SelectMany(item => item.exams)
+                .Any(exam => string.Equals(exam.id, imported.id, StringComparison.OrdinalIgnoreCase));
+            if (error == null && conflict && !saveAsCopy)
+                error = "Ya existe un examen con el mismo ID. Confirma Guardar como copia para conservar ambos.";
+            if (error != null) return null;
+
+            var copy = JsonUtility.FromJson<ExamRecord>(JsonUtility.ToJson(imported));
+            if (conflict || string.IsNullOrWhiteSpace(copy.id)) copy.id = NewId();
+            copy.subjectId = subject.id;
+            copy.status = ExamStatus.Draft;
+            var now = DateTime.UtcNow.ToString("O");
+            copy.createdUtc = now;
+            copy.modifiedUtc = now;
+            if (!CatalogRules.TryValidateExam(copy, subject.id, false, out error)) return null;
+            subject.exams.Add(copy);
+            return copy;
+        }
+
         public bool SetPublished(string examId, bool published, out string error)
         {
             error = RequireTeacher();

@@ -128,11 +128,14 @@ namespace VRPuzzleAcademy.Catalog
                 var question = exam.questions[i];
                 if (question == null || string.IsNullOrWhiteSpace(question.id)) error = $"Pregunta {i + 1}: falta ID.";
                 else if (!ids.Add(question.id)) error = $"Pregunta {i + 1}: ID duplicado.";
-                else if (string.IsNullOrWhiteSpace(question.prompt)) error = $"Pregunta {i + 1}: falta enunciado.";
-                else if (question.answers == null || question.answers.Length != 4 ||
-                         question.answers.Any(string.IsNullOrWhiteSpace))
+                else if (requireComplete && string.IsNullOrWhiteSpace(question.prompt))
+                    error = $"Pregunta {i + 1}: falta enunciado.";
+                else if (question.answers == null || question.answers.Length != 4)
+                    error = $"Pregunta {i + 1}: se requieren exactamente cuatro opciones.";
+                else if (requireComplete && question.answers.Any(string.IsNullOrWhiteSpace))
                     error = $"Pregunta {i + 1}: se requieren cuatro opciones no vacías.";
-                else if (question.correctIndex < 0 || question.correctIndex > 3)
+                else if (question.correctIndex < -1 || question.correctIndex > 3 ||
+                         (requireComplete && question.correctIndex < 0))
                     error = $"Pregunta {i + 1}: selecciona la respuesta correcta.";
                 if (error != null) return false;
             }

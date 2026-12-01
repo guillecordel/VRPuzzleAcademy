@@ -28,12 +28,20 @@ namespace VRPuzzleAcademy.Tests
             yield return null;
             Assert.NotNull(GameObject.Find("Crear asignatura"));
             Assert.NotNull(GameObject.Find("Crear examen"));
+            Assert.NotNull(GameObject.Find("Editar preguntas"));
+            GameObject.Find("Editar preguntas").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.NotNull(GameObject.Find("Guardar borrador"));
+            Assert.NotNull(GameObject.Find("Delete Question"));
+            GameObject.Find("Volver").GetComponent<Button>().onClick.Invoke();
+            yield return null;
             GameObject.Find("Cambiar rol").GetComponent<Button>().onClick.Invoke();
             yield return null;
             GameObject.Find("Alumno").GetComponent<Button>().onClick.Invoke();
             yield return null;
             Assert.IsNull(GameObject.Find("Crear asignatura"),
                 "El alumno no debe ver controles administrativos.");
+            Assert.IsNull(GameObject.Find("Editar preguntas"));
             Assert.NotNull(GameObject.Find("Siguiente examen"));
         }
 
