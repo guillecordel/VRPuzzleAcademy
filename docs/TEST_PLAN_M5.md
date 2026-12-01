@@ -3,7 +3,7 @@
 ## Automatización ejecutada
 
 - Unity 6000.3.27f2, copia aislada: **52/52 EditMode**, 0 fallos, 0 omitidas,
-  0 inconclusas (`/tmp/vrpa-m5-editmode.xml`).
+  0 inconclusas (`/tmp/vrpa-m5-editmode-final.xml`).
 - Unity 6000.3.27f2, copia aislada: **7/7 PlayMode**, 0 fallos, 0 omitidas,
   0 inconclusas (`/tmp/vrpa-m5-playmode.xml`).
 - EditMode cubre edición, borrado confirmado, orden, publicación, JSON válido e

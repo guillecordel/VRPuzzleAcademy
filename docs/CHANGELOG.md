@@ -12,7 +12,7 @@
   importación en `persistentDataPath`, sin reemplazar IDs existentes.
 - Verificación final: 52/52 EditMode y 7/7 PlayMode. Build Android ARM64/IL2CPP
   terminado con `Result: Success`: `VRPuzzleAcademy-Quest2-v0.5.0-m5.apk`,
-  SHA-256 `9f37fe8cbe7675a46f0b556fdf1a5c9e2d58b3adcdb7af80ea5337351ec63753`.
+  SHA-256 `543594afaee7fb01ddc7052dbb953511de8405c4fe701c35896d566c1be2c45f`.
 
 ## 2026-11-30 — M5 catálogo persistente y portal de roles
 

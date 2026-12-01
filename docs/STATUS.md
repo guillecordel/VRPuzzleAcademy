@@ -16,10 +16,10 @@
   publicados para Alumno. Una bandeja `Import/catalog-import.json` permite
   transferir catálogos del ordenador a Quest 2 y fusiona únicamente IDs nuevos.
 - Unity 6000.3.27f2 ejecutó **52/52 EditMode** y **7/7 PlayMode**, sin fallos,
-  omitidas ni inconclusas. XML: `/tmp/vrpa-m5-editmode.xml` y
+  omitidas ni inconclusas. XML: `/tmp/vrpa-m5-editmode-final.xml` y
   `/tmp/vrpa-m5-playmode.xml`.
 - APK M5 generado: `Builds/Android/VRPuzzleAcademy-Quest2-v0.5.0-m5.apk`,
-  SHA-256 `9f37fe8cbe7675a46f0b556fdf1a5c9e2d58b3adcdb7af80ea5337351ec63753`.
+  SHA-256 `543594afaee7fb01ddc7052dbb953511de8405c4fe701c35896d566c1be2c45f`.
   `aapt` confirma `com.vrpuzzleacademy.game`, 0.5.0/código 8, ARM64, SDK
   32/34 y permiso de manos; `apksigner` confirma firma v2. La aceptación física
   del portal, SafetyFloor y persistencia M5 en Quest 2 continúa pendiente.
