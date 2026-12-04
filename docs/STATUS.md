@@ -1,5 +1,31 @@
 # Estado del proyecto
 
+## M5.2: navegación jerárquica y orientación inicial XR (2026-12-04)
+
+- La prueba física de v0.5.1 confirmó buena legibilidad, creación de contenido
+  en Profesor y persistencia visible desde Alumno. También confirmó dos
+  defectos: los exámenes se recorrían sin elegir antes una asignatura y el
+  panel inicial podía quedar a espaldas del usuario.
+- Alumno navega ahora `RoleSelection → StudentSubjectSelection →
+  StudentExamSelection → Quiz`. La primera pantalla consulta el catálogo
+  persistente y muestra únicamente asignaturas con publicados y su cantidad;
+  la segunda muestra exclusivamente publicados del `subjectId` elegido, con
+  título, preguntas, selección explícita, retorno y paginación de cuatro
+  elementos. Los borradores permanecen ocultos.
+- Diagnóstico XR: MainScene fijaba el Canvas World Space en `(0, 1.48, 1.15)`
+  con rotación identidad, aunque la dirección inicial real depende del runtime
+  del visor. `InitialMenuPlacement` espera dos frames consecutivos con
+  dispositivo Head válido, `isTracked`, posición y rotación disponibles; luego
+  coloca una sola vez el Canvas a 1,7 m sobre la dirección horizontal de la
+  cabeza y a su altura. No mueve XR Origin, cámara, tablero ni física.
+- Unity 6000.3.27f2 ejecutó **56/56 EditMode** y **7/7 PlayMode**, sin fallos,
+  omisiones ni inconclusas. Resultados finales:
+  `/tmp/vrpa-m52-final-editmode.xml` y `/tmp/vrpa-m52-final-playmode.xml`.
+- Build Android `Success`: `Builds/Android/VRPuzzleAcademy-Quest2-v0.5.2-m5-navigation.apk`,
+  SHA-256 `42b77e47bc1438200fd3660ab7db2b24ea732d9e08a1838b551645da3d6f653f`.
+  `aapt` confirma package original, 0.5.2/código 10, SDK 32/34; el APK contiene
+  IL2CPP/OpenXR ARM64 y `apksigner` verifica firma v2. M5.2 requiere prueba física.
+
 ## M5.1: recuperación de interfaz e importación de catálogo (2026-12-02)
 
 - La prueba física de v0.5.0 confirmó superposición entre el portal y Welcome,
@@ -10,8 +36,8 @@
   deja de bloquear raycasts. Alumno inicia directamente el examen seleccionado.
 - El editor incorpora un teclado World Space reutilizable, accionable por el
   XRUIInputModule existente con manos o mandos. Cubre nombres, títulos,
-  enunciados, opciones y explicaciones; su funcionamiento físico en Quest 2
-  todavía debe comprobarse.
+  enunciados, opciones y explicaciones. La prueba física v0.5.1 confirmó que
+  Profesor puede crear y persistir contenido.
 - Corregida la bandeja de importación: un catálogo vacío o un examen individual
   ya no se marca como importado. El original se conserva y se genera
   `catalog-import.json.error.txt`. Solo una fusión con exámenes nuevos recibe

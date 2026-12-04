@@ -1,5 +1,20 @@
 # Registro de cambios
 
+## 2026-12-04 — M5.2 asignaturas jerárquicas y menú frente al usuario
+
+- Registrada la prueba física positiva de v0.5.1 para legibilidad, creación y
+  persistencia, junto con los defectos de navegación y orientación observados.
+- Añadido navegador de catálogo de solo lectura: asignaturas con publicados,
+  selección explícita, exámenes filtrados por asignatura, borradores ocultos,
+  vuelta a asignaturas y páginas de cuatro elementos.
+- Añadida colocación única del Canvas tras confirmar tracking Head válido en
+  dos frames, a 1,7 m en la dirección horizontal real y sin mover XR Origin.
+- Añadidas regresiones de filtrado, selección exacta, catálogo inmutable,
+  flujo Profesor/Alumno y cálculo geométrico del panel.
+- Verificación final: 56/56 EditMode y 7/7 PlayMode. APK ARM64/IL2CPP
+  `VRPuzzleAcademy-Quest2-v0.5.2-m5-navigation.apk`, versión 0.5.2/código 10,
+  SHA-256 `42b77e47bc1438200fd3660ab7db2b24ea732d9e08a1838b551645da3d6f653f`.
+
 ## 2026-12-02 — M5.1 interfaz XR e importación explícita
 
 - Separadas las pantallas de rol, paneles, selección, editor y Quiz; los paneles

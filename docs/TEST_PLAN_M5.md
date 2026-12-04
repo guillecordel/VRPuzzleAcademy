@@ -1,5 +1,36 @@
 # Plan de pruebas M5 — autoría, roles y persistencia
 
+## M5.2 — verificación ejecutada
+
+- Unity 6000.3.27f2, copia aislada: **56/56 EditMode** y **7/7 PlayMode**;
+  cero fallos, omisiones o inconclusas. XML finales:
+  `/tmp/vrpa-m52-final-editmode.xml` y `/tmp/vrpa-m52-final-playmode.xml`.
+- EditMode comprueba asignaturas con publicados, exclusión de las que solo
+  tienen borradores, selección de asignatura, filtrado por `subjectId`,
+  elección de uno entre varios exámenes, retorno sin mutación y la geometría
+  horizontal del menú a 1,7 m mirando al usuario.
+- PlayMode recorre Profesor, roles, asignatura, examen exacto, retorno y Quiz;
+  además conserva las siete regresiones de M3/M4/M4.5 sobre UI, recompensas,
+  caída progresiva, SafetyFloor, agarre y puzzle.
+
+## Prueba física M5.2
+
+1. Instalar conservando el catálogo: `adb install -r
+   VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.5.2-m5-navigation.apk`.
+2. Antes de abrir, mirar deliberadamente en una dirección distinta a `+Z` del
+   guardián. El panel debe aparecer delante, vertical, aproximadamente a 1,7 m.
+3. Mover la cabeza: el panel no debe seguirla ni reposicionarse continuamente.
+4. Alumno debe mostrar primero asignaturas con el número de publicados. Una
+   asignatura que solo tenga borradores no debe aparecer.
+5. Elegir una asignatura: deben verse exclusivamente sus exámenes publicados.
+   Elegir uno concreto, volver a asignaturas, regresar y comenzar ese examen.
+6. Comprobar páginas anterior/siguiente si existen más de cuatro asignaturas o
+   exámenes, usando dedo índice y ambos mandos.
+7. Completar Quiz y Puzzle para confirmar que mesa, piezas, agarre, tablero y
+   SafetyFloor conservan su posición y comportamiento de v0.5.1/M4.
+
+La geometría automatizada no sustituye esta comprobación física.
+
 ## Verificación M5.1 ejecutada
 
 - Unity 6000.3.27f2, copia aislada: **54/54 EditMode** y **7/7 PlayMode**;

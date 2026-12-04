@@ -1,11 +1,29 @@
 # Incidencias conocidas
 
-## K-030 — Teclado World Space M5.1 pendiente de validación física
+## K-032 — M5.2 pendiente de validación física en Quest 2
 
-- Fecha: 2026-12-02. Fase: M5.1. Severidad: gate físico.
-- El teclado reutilizable y la navegación exclusiva pasan PlayMode, pero falta
-  comprobar con Meta Quest 2 la selección de `TMP_InputField`, escritura,
-  borrado, aceptar/cancelar y comodidad mediante índice y ambos mandos.
+- Fecha: 2026-12-04. Fase: M5.2. Severidad: gate físico.
+- Automatización y build pasan, pero debe confirmarse que el panel aparece una
+  sola vez delante de la dirección real de la cabeza, a distancia cómoda, y
+  que se mantiene bien orientado durante Quiz/Puzzle sin moverse con la cabeza.
+- También falta validar con manos y mandos las páginas de asignaturas, el
+  filtrado de exámenes, Volver y el inicio exacto del examen seleccionado.
+
+## K-031 — Canvas fijo podía quedar detrás del usuario
+
+- Fecha: 2026-12-04. Fase: M5.2. Severidad: alta. Estado: corregida en código.
+- MainScene guardaba el Canvas en coordenadas mundiales fijas y no consideraba
+  la dirección horizontal inicial elegida por el runtime de Quest.
+- Se espera una pose Head válida durante dos frames y se coloca el Canvas una
+  vez a 1,7 m. La prueba matemática cubre dirección, distancia, verticalidad y
+  cara visible; la corrección física se considera pendiente hasta probar M5.2.
+
+## K-030 — Teclado World Space M5.1 validado para creación de contenido
+
+- Fecha: 2026-12-02; validación física comunicada 2026-12-04. Fase: M5.1.
+- El usuario confirma que Profesor permite crear contenido y que asignaturas y
+  exámenes se guardan y aparecen en Alumno. Estado: resuelta para el flujo
+  principal de creación; la evaluación ergonómica detallada continúa en M5.2.
 - La alternativa de overlay del sistema Meta exige Meta XR Core SDK/OVRManager,
   dependencias ausentes en esta arquitectura OpenXR y cuya incorporación
   contradiría la restricción de no cambiar paquetes XR. Se mantiene XRI 3.3.2.
