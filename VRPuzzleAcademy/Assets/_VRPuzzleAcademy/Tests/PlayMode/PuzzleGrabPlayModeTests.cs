@@ -98,6 +98,17 @@ namespace VRPuzzleAcademy.Tests
             Assert.AreEqual(0, Object.FindObjectsByType<PuzzlePiece>(FindObjectsSortMode.None).Length);
             button.onClick.Invoke();
             Assert.AreEqual(GamePhase.Quiz, controller.Phase);
+            var quizView = Object.FindFirstObjectByType<QuizView>();
+            var camera = Camera.main;
+            Assert.NotNull(quizView);
+            Assert.NotNull(camera);
+            Assert.IsTrue(quizView.IsComfortPlaced);
+            var cameraToPanel = quizView.transform.position - camera.transform.position;
+            Assert.AreEqual(QuizView.ComfortDistance,
+                Vector3.ProjectOnPlane(cameraToPanel, Vector3.up).magnitude, .015f);
+            var panelFront = -(quizView.transform.rotation * Vector3.forward);
+            Assert.Greater(Vector3.Dot(panelFront,
+                -Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized), .99f);
             var stage = GameObject.Find("Puzzle Stage").GetComponent<PuzzleManager>();
             Assert.AreEqual(0, stage.SpawnedPieceCount);
             Assert.NotNull(stage.SafetyFloor);
@@ -107,6 +118,51 @@ namespace VRPuzzleAcademy.Tests
             Assert.AreEqual(0, Object.FindObjectsByType<PuzzlePiece>(FindObjectsSortMode.None).Length);
             Assert.AreEqual(0, stage.Board.State.OccupiedCount);
             Assert.IsFalse(stage.Board.AssemblyVisible);
+            Assert.NotNull(stage.Board.PlayerBoundary);
+            Assert.IsNull(stage.Board.PlayerBoundary.GetComponent<Collider>());
+            Assert.NotNull(stage.Board.PlayerBoundary.CharacterController);
+            Assert.LessOrEqual(stage.Board.PlayerBoundary.CharacterController.stepOffset,
+                PuzzleTableSafetyBoundary.SafeStepOffset);
+            Assert.AreEqual(Physics.IgnoreRaycastLayer, GameObject.Find("Mesa de montaje").layer,
+                "La gravedad XRI no debe interpretar el tablero como suelo del jugador.");
+            var xrController = stage.Board.PlayerBoundary.CharacterController;
+            controller.RestartGame();
+            yield return null;
+            Assert.AreEqual(.5f, xrController.stepOffset, .0001f,
+                "Al salir de la partida debe restaurarse el stepOffset oficial.");
+        }
+
+        [UnityTest]
+        public IEnumerator TableBoundary_WarnsWithoutMovingTrackedHeadOrBreakingBoardPhysics()
+        {
+            var boardObject = new GameObject("Tablero límite");
+            boardObject.transform.position = new Vector3(0f, .7f, 0f);
+            var board = boardObject.AddComponent<PuzzleBoard>();
+            board.Initialize(6);
+            var headObject = new GameObject("Cabeza simulada");
+            headObject.transform.position = board.transform.TransformPoint(new Vector3(0f, 1f, -2f));
+            board.ConfigurePlayerBoundary(headObject.transform);
+            try
+            {
+                board.PlayerBoundary.RefreshWarning();
+                Assert.IsFalse(board.PlayerBoundary.IsWarningVisible);
+                headObject.transform.position = board.transform.TransformPoint(new Vector3(0f, 1f, 0f));
+                board.PlayerBoundary.RefreshWarning();
+                Assert.IsTrue(board.PlayerBoundary.IsWarningVisible);
+                yield return null;
+                Assert.AreEqual(board.transform.TransformPoint(new Vector3(0f, 1f, 0f)),
+                    headObject.transform.position,
+                    "El aviso solo lee tracking; nunca fuerza la cabeza ni XR Origin.");
+                Assert.IsNotNull(GameObject.Find("Mesa de montaje").GetComponent<BoxCollider>(),
+                    "La mesa conserva su collider para la caída de los cubos.");
+                Assert.IsNull(board.PlayerBoundary.GetComponent<Collider>(),
+                    "El límite del usuario no puede generar una corrección de penetración vertical.");
+            }
+            finally
+            {
+                Object.Destroy(headObject);
+                Object.Destroy(boardObject);
+            }
         }
 
         [UnityTest]

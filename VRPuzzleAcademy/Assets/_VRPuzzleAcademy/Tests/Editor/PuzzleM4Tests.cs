@@ -34,6 +34,75 @@ namespace VRPuzzleAcademy.Tests
         }
 
         [Test]
+        public void OfficialXrOrigin_ExposesCharacterControllerParameters()
+        {
+            const string path = "Assets/Samples/XR Interaction Toolkit/3.3.2/Hands Interaction Demo/Prefabs/XR Origin Hands (XR Rig).prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Assert.NotNull(prefab);
+            var controller = prefab.GetComponent<CharacterController>();
+            Assert.NotNull(controller,
+                "El CharacterController procede de la composición anidada del prefab oficial.");
+            Debug.Log($"[XR-DIAGNOSTIC] CharacterController stepOffset={controller.stepOffset:F3}, " +
+                      $"slopeLimit={controller.slopeLimit:F1}, skinWidth={controller.skinWidth:F3}, " +
+                      $"height={controller.height:F3}, center={controller.center}.");
+            Assert.IsNull(prefab.GetComponent<Rigidbody>());
+            Assert.AreEqual(1, prefab.GetComponentsInChildren<CharacterController>(true).Length);
+            Assert.AreEqual(.5f, controller.stepOffset, .0001f,
+                "El stepOffset oficial de medio metro es una ruta real de elevación sobre la mesa.");
+            Assert.AreEqual(45f, controller.slopeLimit, .0001f);
+        }
+
+        [Test]
+        public void TableBoundary_BlocksArtificialEntryWithoutVerticalDisplacement()
+        {
+            var table = new Vector2(1.25f, .70f);
+            var head = new Vector3(0f, 1.65f, -.8f);
+            var entry = PuzzleTableSafetyBoundary.ConstrainArtificialDelta(head,
+                new Vector3(0f, .25f, .5f), table);
+            Assert.AreEqual(Vector3.zero, entry,
+                "La entrada artificial debe bloquearse sin escalón ni desplazamiento vertical.");
+
+            var outside = head;
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                var constrained = PuzzleTableSafetyBoundary.ConstrainArtificialDelta(outside,
+                    new Vector3(0f, .10f, .5f), table);
+                outside += constrained;
+                Assert.AreEqual(1.65f, outside.y, .0001f,
+                    "Los intentos repetidos no deben acumular altura en XR Origin.");
+            }
+        }
+
+        [Test]
+        public void TableBoundary_LimitsAndRestoresCharacterControllerStepOffset()
+        {
+            var origin = new GameObject("XR Origin simulado", typeof(CharacterController));
+            var head = new GameObject("Cabeza simulada");
+            var boardObject = new GameObject("Tablero simulado");
+            head.transform.SetParent(origin.transform, false);
+            var controller = origin.GetComponent<CharacterController>();
+            controller.stepOffset = .5f;
+            var board = boardObject.AddComponent<PuzzleBoard>();
+            board.Initialize(6);
+            try
+            {
+                board.ConfigurePlayerBoundary(head.transform);
+                Assert.AreEqual(PuzzleTableSafetyBoundary.SafeStepOffset, controller.stepOffset, .0001f);
+                Assert.AreEqual(Physics.IgnoreRaycastLayer, GameObject.Find("Mesa de montaje").layer);
+                Assert.AreEqual(Physics.IgnoreRaycastLayer, GameObject.Find("Base azul de piezas ganadas").layer);
+                board.PlayerBoundary.RestoreControllerSettings();
+                Object.DestroyImmediate(boardObject);
+                Assert.AreEqual(.5f, controller.stepOffset, .0001f,
+                    "Al reiniciar la partida se debe restaurar la configuración original del rig.");
+            }
+            finally
+            {
+                if (boardObject != null) Object.DestroyImmediate(boardObject);
+                Object.DestroyImmediate(origin);
+            }
+        }
+
+        [Test]
         public void LionAsset_HasSixDistinctPiecesAndMappedFaces()
         {
             Assert.IsTrue(PuzzleAssetLoader.TryLoad("Puzzles/lion", out var definition,

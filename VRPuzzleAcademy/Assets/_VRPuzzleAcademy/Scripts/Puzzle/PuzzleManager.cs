@@ -77,6 +77,7 @@ namespace VRPuzzleAcademy.Puzzle
                 Quaternion.LookRotation(forward, Vector3.up));
             board = boardObject.GetComponent<PuzzleBoard>();
             board.Initialize(pieceCount);
+            board.ConfigurePlayerBoundary(cameraTransform);
             var floorObject = new GameObject("SafetyFloor invisible", typeof(BoxCollider),
                 typeof(PuzzleSafetyFloor));
             floorObject.transform.SetParent(transform, true);

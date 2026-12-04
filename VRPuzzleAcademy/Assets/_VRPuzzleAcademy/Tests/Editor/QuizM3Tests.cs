@@ -135,6 +135,50 @@ namespace VRPuzzleAcademy.Tests
         }
 
         [Test]
+        public void QuizPanel_ComfortPoseIsCloseVerticalAndFacesUser()
+        {
+            var cameraPosition = new Vector3(2f, 1.66f, -3f);
+            var cameraForward = new Vector3(.65f, -.3f, .72f).normalized;
+            QuizView.CalculateComfortPose(cameraPosition, cameraForward, out var panelPosition,
+                out var panelRotation);
+            var horizontalForward = Vector3.ProjectOnPlane(cameraForward, Vector3.up).normalized;
+            var displacement = panelPosition - cameraPosition;
+
+            Assert.AreEqual(QuizView.ComfortDistance, displacement.magnitude, .0001f);
+            Assert.That(QuizView.ComfortDistance, Is.InRange(1.1f, 1.3f));
+            Assert.AreEqual(cameraPosition.y, panelPosition.y, .0001f);
+            Assert.Greater(Vector3.Dot(displacement.normalized, horizontalForward), .999f);
+            Assert.Greater(Vector3.Dot(-(panelRotation * Vector3.forward), -horizontalForward), .999f);
+            Assert.Greater(Vector3.Dot(panelRotation * Vector3.up, Vector3.up), .999f);
+        }
+
+        [Test]
+        public void QuizPanel_UsesReadableControlsWithoutChangingSharedCanvas()
+        {
+            var canvasObject = new GameObject("Canvas compartido", typeof(RectTransform), typeof(Canvas));
+            var panel = new GameObject("Quiz Panel", typeof(RectTransform), typeof(Image), typeof(QuizView));
+            try
+            {
+                panel.transform.SetParent(canvasObject.transform, false);
+                var canvasPosition = new Vector3(3f, 2f, 1f);
+                canvasObject.transform.position = canvasPosition;
+                var view = panel.GetComponent<QuizView>();
+                view.Initialize();
+                var panelRect = panel.GetComponent<RectTransform>();
+                Assert.AreEqual(new Vector2(1000f, 660f), panelRect.sizeDelta);
+                Assert.AreEqual(QuizView.ComfortScale, panelRect.localScale.x, .0001f);
+                Assert.IsTrue(view.AnswerButtons.All(button =>
+                    button.GetComponent<RectTransform>().sizeDelta.x >= 450f &&
+                    button.GetComponent<RectTransform>().sizeDelta.y >= 110f));
+                Assert.IsTrue(view.AnswerButtons.All(button =>
+                    button.GetComponentInChildren<TMP_Text>().fontSize >= 30f));
+                Assert.AreEqual(canvasPosition, canvasObject.transform.position,
+                    "La adaptación del cuestionario no debe mover el Canvas de roles M5.2.");
+            }
+            finally { Object.DestroyImmediate(canvasObject); }
+        }
+
+        [Test]
         public void MainScene_QuizUsesExistingXrCanvas()
         {
             EditorSceneManager.OpenScene("Assets/_VRPuzzleAcademy/Scenes/MainScene.unity", OpenSceneMode.Single);

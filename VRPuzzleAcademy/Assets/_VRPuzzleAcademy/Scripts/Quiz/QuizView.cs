@@ -7,6 +7,9 @@ namespace VRPuzzleAcademy.Quiz
 {
     public sealed class QuizView : MonoBehaviour
     {
+        public const float ComfortDistance = 1.2f;
+        public const float ComfortScale = .86f;
+
         private TMP_Text subjectLabel;
         private TMP_Text progressLabel;
         private TMP_Text promptLabel;
@@ -23,6 +26,7 @@ namespace VRPuzzleAcademy.Quiz
         public event Action PuzzleRequested;
         public Button[] AnswerButtons => answerButtons;
         public Button PuzzleButton => puzzleButton;
+        public bool IsComfortPlaced { get; private set; }
 
         public void Initialize()
         {
@@ -31,30 +35,31 @@ namespace VRPuzzleAcademy.Quiz
             var rect = GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(900f, 540f);
+            rect.sizeDelta = new Vector2(1000f, 660f);
+            rect.localScale = Vector3.one * ComfortScale;
             var background = GetComponent<Image>();
             background.color = new Color(0.055f, 0.09f, 0.14f, 0.98f);
             background.raycastTarget = false;
 
-            subjectLabel = CreateText("Asignatura", new Vector2(-65f, 220f), new Vector2(650f, 55f), 32f);
-            progressLabel = CreateText("Progreso", new Vector2(-280f, 170f), new Vector2(300f, 48f), 26f);
-            piecesLabel = CreateText("Piezas", new Vector2(285f, 170f), new Vector2(270f, 48f), 26f);
-            promptLabel = CreateText("Enunciado", new Vector2(0f, 93f), new Vector2(820f, 120f), 30f);
-            feedbackLabel = CreateText("Feedback", new Vector2(0f, -222f), new Vector2(820f, 78f), 26f);
+            subjectLabel = CreateText("Asignatura", new Vector2(-70f, 278f), new Vector2(720f, 62f), 38f);
+            progressLabel = CreateText("Progreso", new Vector2(-320f, 222f), new Vector2(330f, 54f), 30f);
+            piecesLabel = CreateText("Piezas", new Vector2(325f, 222f), new Vector2(300f, 54f), 30f);
+            promptLabel = CreateText("Enunciado", new Vector2(0f, 135f), new Vector2(910f, 130f), 38f);
+            feedbackLabel = CreateText("Feedback", new Vector2(0f, -270f), new Vector2(900f, 72f), 30f);
 
             for (var i = 0; i < answerButtons.Length; i++)
             {
                 var index = i;
-                var button = CreateButton($"Respuesta {i + 1}", new Vector2(i % 2 == 0 ? -208f : 208f,
-                    i < 2 ? -30f : -135f), new Vector2(400f, 90f));
+                var button = CreateButton($"Respuesta {i + 1}", new Vector2(i % 2 == 0 ? -238f : 238f,
+                    i < 2 ? 18f : -120f), new Vector2(450f, 116f));
                 answerButtons[i] = button;
-                answerLabels[i] = CreateText("Texto", Vector2.zero, new Vector2(370f, 84f), 24f, button.transform);
+                answerLabels[i] = CreateText("Texto", Vector2.zero, new Vector2(420f, 108f), 30f, button.transform);
                 pointerFeedback[i] = button.GetComponent<QuizAnswerPointerFeedback>();
                 button.onClick.AddListener(() => AnswerSelected?.Invoke(index));
             }
 
-            var restart = CreateButton("Reiniciar", new Vector2(357f, 223f), new Vector2(110f, 56f));
-            CreateText("Texto", Vector2.zero, new Vector2(105f, 52f), 19f, restart.transform).text = "Reiniciar";
+            var restart = CreateButton("Reiniciar", new Vector2(415f, 280f), new Vector2(145f, 62f));
+            CreateText("Texto", Vector2.zero, new Vector2(138f, 58f), 23f, restart.transform).text = "Reiniciar";
             restart.onClick.AddListener(() => RestartRequested?.Invoke());
             puzzleButton = CreateButton("Entrar al puzzle", new Vector2(0f, -75f), new Vector2(470f, 100f));
             CreateText("Texto", Vector2.zero, new Vector2(450f, 90f), 30f, puzzleButton.transform)
@@ -62,6 +67,38 @@ namespace VRPuzzleAcademy.Quiz
             puzzleButton.onClick.AddListener(() => PuzzleRequested?.Invoke());
             puzzleButton.gameObject.SetActive(false);
         }
+
+        public static void CalculateComfortPose(Vector3 cameraPosition, Vector3 cameraForward,
+            out Vector3 position, out Quaternion rotation)
+        {
+            var horizontal = Vector3.ProjectOnPlane(cameraForward, Vector3.up);
+            if (horizontal.sqrMagnitude < .0001f) horizontal = Vector3.forward;
+            horizontal.Normalize();
+            position = cameraPosition + horizontal * ComfortDistance;
+            position.y = cameraPosition.y;
+            rotation = Quaternion.LookRotation(horizontal, Vector3.up);
+        }
+
+        public bool PlaceForCamera(Transform cameraTransform)
+        {
+            if (cameraTransform == null) return false;
+            CalculateComfortPose(cameraTransform.position, cameraTransform.forward, out var position,
+                out var rotation);
+            transform.SetPositionAndRotation(position, rotation);
+            transform.localScale = Vector3.one * ComfortScale;
+            IsComfortPlaced = true;
+            Debug.Log($"[QUIZ-UI] Panel colocado una vez a {ComfortDistance:F1} m de la cabeza.", this);
+            return true;
+        }
+
+        private void OnEnable()
+        {
+            if (!initialized) return;
+            var canvas = GetComponentInParent<Canvas>();
+            PlaceForCamera(canvas != null && canvas.worldCamera != null ? canvas.worldCamera.transform : null);
+        }
+
+        private void OnDisable() => IsComfortPlaced = false;
 
         public void ShowQuestion(QuizSession session)
         {

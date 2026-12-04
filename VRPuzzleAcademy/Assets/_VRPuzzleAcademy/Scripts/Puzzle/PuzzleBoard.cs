@@ -27,6 +27,8 @@ namespace VRPuzzleAcademy.Puzzle
         public PuzzleBoardState State => state;
         public PuzzleGridLayout Layout { get; private set; }
         public PuzzlePieceStorageArea StorageArea { get; private set; }
+        public PuzzleTableSafetyBoundary PlayerBoundary { get; private set; }
+        public Vector2 TableSize { get; private set; }
         public Vector3 SlotPosition(int slot) => slotTargets[slot].position;
         public Vector3 StoragePosition(int pieceIndex)
         {
@@ -63,11 +65,13 @@ namespace VRPuzzleAcademy.Puzzle
             var boardDepth = Layout.Rows * BoardSpacing + PuzzlePieceFactory.Side;
             var tableWidth = storageWidth + .20f + boardWidth;
             var tableDepth = Mathf.Max(storageDepth, boardDepth) + .12f;
+            TableSize = new Vector2(tableWidth, tableDepth);
             var storageCenterX = -tableWidth * .5f + storageWidth * .5f;
             var boardCenterX = tableWidth * .5f - boardWidth * .5f;
 
             var table = GameObject.CreatePrimitive(PrimitiveType.Cube);
             table.name = "Mesa de montaje";
+            table.layer = Physics.IgnoreRaycastLayer;
             table.transform.SetParent(transform, false);
             table.transform.localPosition = new Vector3(0f, -.055f, 0f);
             table.transform.localScale = new Vector3(tableWidth, .10f, tableDepth);
@@ -75,6 +79,7 @@ namespace VRPuzzleAcademy.Puzzle
 
             var storage = GameObject.CreatePrimitive(PrimitiveType.Cube);
             storage.name = "Base azul de piezas ganadas";
+            storage.layer = Physics.IgnoreRaycastLayer;
             storage.transform.SetParent(transform, false);
             storage.transform.localPosition = new Vector3(storageCenterX, .001f, 0f);
             storage.transform.localScale = new Vector3(storageWidth, .024f, storageDepth);
@@ -89,6 +94,7 @@ namespace VRPuzzleAcademy.Puzzle
                 var z = ((Layout.Rows - 1) * .5f - cell.Row) * BoardSpacing;
                 var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 marker.name = $"Slot vacío {i}";
+                marker.layer = Physics.IgnoreRaycastLayer;
                 marker.transform.SetParent(transform, false);
                 marker.transform.localPosition = new Vector3(x, .001f, z);
                 marker.transform.localScale = new Vector3(.165f, .012f, .165f);
@@ -100,6 +106,13 @@ namespace VRPuzzleAcademy.Puzzle
                 UpdateMarker(i);
             }
             SetAssemblyVisible(false);
+        }
+
+        public void ConfigurePlayerBoundary(Transform trackedHead)
+        {
+            if (!initialized || trackedHead == null || PlayerBoundary != null) return;
+            PlayerBoundary = gameObject.AddComponent<PuzzleTableSafetyBoundary>();
+            PlayerBoundary.Initialize(trackedHead, TableSize);
         }
 
         public void AttachPiece(PuzzlePiece piece)
@@ -188,6 +201,7 @@ namespace VRPuzzleAcademy.Puzzle
 
         private void OnDestroy()
         {
+            PlayerBoundary?.RestoreControllerSettings();
             foreach (var piece in pieces)
             {
                 if (piece == null) continue;
