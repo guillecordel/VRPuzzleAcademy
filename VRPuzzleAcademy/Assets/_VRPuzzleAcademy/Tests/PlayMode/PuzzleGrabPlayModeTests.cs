@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -58,13 +59,29 @@ namespace VRPuzzleAcademy.Tests
             GameObject.Find("Volver").GetComponent<Button>().onClick.Invoke();
             GameObject.Find("Volver").GetComponent<Button>().onClick.Invoke();
             GameObject.Find("Alumno").GetComponent<Button>().onClick.Invoke();
-            Assert.AreEqual(PortalScreen.StudentDashboard, portal.CurrentScreen);
+            Assert.AreEqual(PortalScreen.StudentSubjectSelection, portal.CurrentScreen);
             Assert.IsNull(GameObject.Find("Crear asignatura"),
                 "El alumno no debe ver controles administrativos.");
             Assert.IsNull(GameObject.Find("Editar preguntas"));
-            GameObject.Find("Elegir examen").GetComponent<Button>().onClick.Invoke();
-            Assert.AreEqual(PortalScreen.ExamSelection, portal.CurrentScreen);
-            Assert.NotNull(GameObject.Find("Examen siguiente"));
+            var catalogBeforeStudentNavigation = JsonUtility.ToJson(portal.Catalog);
+            var subjectButton = FindButtonWithPrefix("Seleccionar asignatura ");
+            Assert.NotNull(subjectButton);
+            subjectButton.onClick.Invoke();
+            Assert.AreEqual(PortalScreen.StudentExamSelection, portal.CurrentScreen);
+            var selectedSubjectId = portal.StudentNavigation.SelectedSubject.id;
+            Assert.IsTrue(portal.StudentNavigation.Exams.Count > 0);
+            Assert.IsTrue(portal.StudentNavigation.Exams.All(exam =>
+                exam.subjectId == selectedSubjectId && exam.status == ExamStatus.Published));
+            var examButton = FindButtonWithPrefix("Seleccionar examen ");
+            Assert.NotNull(examButton);
+            var expectedExamId = examButton.name.Substring("Seleccionar examen ".Length);
+            examButton.onClick.Invoke();
+            Assert.AreEqual(expectedExamId, portal.StudentNavigation.SelectedExam.id);
+            GameObject.Find("Volver a asignaturas").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(PortalScreen.StudentSubjectSelection, portal.CurrentScreen);
+            Assert.AreEqual(catalogBeforeStudentNavigation, JsonUtility.ToJson(portal.Catalog));
+            FindButtonWithPrefix($"Seleccionar asignatura {selectedSubjectId}").onClick.Invoke();
+            FindButtonWithPrefix($"Seleccionar examen {expectedExamId}").onClick.Invoke();
             GameObject.Find("Comenzar examen").GetComponent<Button>().onClick.Invoke();
             Assert.AreEqual(PortalScreen.Quiz, portal.CurrentScreen);
             Assert.AreEqual(GamePhase.Quiz, Object.FindFirstObjectByType<QuizGameController>().Phase);
@@ -223,6 +240,14 @@ namespace VRPuzzleAcademy.Tests
             foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include,
                          FindObjectsSortMode.None))
                 if (button.name == name) return button;
+            return null;
+        }
+
+        private static Button FindButtonWithPrefix(string prefix)
+        {
+            foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude,
+                         FindObjectsSortMode.None))
+                if (button.name.StartsWith(prefix, System.StringComparison.Ordinal)) return button;
             return null;
         }
 

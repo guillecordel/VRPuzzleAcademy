@@ -7,7 +7,7 @@ using VRPuzzleAcademy.Quiz;
 
 namespace VRPuzzleAcademy.Catalog
 {
-    public enum PortalScreen { RoleSelection, TeacherDashboard, StudentDashboard, ExamSelection, ExamEditor, Quiz }
+    public enum PortalScreen { RoleSelection, TeacherDashboard, StudentSubjectSelection, StudentExamSelection, ExamEditor, Quiz }
 
     public sealed class RolePortalController : MonoBehaviour
     {
@@ -28,11 +28,16 @@ namespace VRPuzzleAcademy.Catalog
         private TMP_InputField explanationInput;
         private int selectedCorrectIndex = -1;
         private bool deleteArmed;
+        private int studentSubjectPage;
+        private int studentExamPage;
+        private const int StudentPageSize = 4;
 
         public PortalScreen CurrentScreen { get; private set; }
         public RectTransform ActivePanel => panel;
         public WorldSpaceKeyboard Keyboard { get; private set; }
         public EducationCatalog Catalog => repository?.Catalog;
+        public StudentCatalogNavigator StudentNavigation { get; private set; }
+        public InitialMenuPlacement MenuPlacement { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -56,6 +61,7 @@ namespace VRPuzzleAcademy.Catalog
             }
             authorization = new LocalRoleAuthorization();
             repository = new CatalogRepository(catalog, authorization);
+            StudentNavigation = new StudentCatalogNavigator(repository);
             draftEditor = new ExamDraftEditor(authorization);
             if (!CatalogTransfer.TryImportInbox(Application.persistentDataPath, catalog,
                     out var imported, out var importError))
@@ -63,6 +69,8 @@ namespace VRPuzzleAcademy.Catalog
             else if (imported > 0)
                 CatalogPersistence.TrySave(CatalogPersistence.DefaultPath, catalog, out _);
             CreateKeyboard();
+            MenuPlacement = GetComponent<InitialMenuPlacement>() ?? gameObject.AddComponent<InitialMenuPlacement>();
+            MenuPlacement.Initialize(GetComponent<Canvas>());
             game.ReturnedToWelcome += ShowRoleSelection;
             ShowRoleSelection();
         }
@@ -86,35 +94,117 @@ namespace VRPuzzleAcademy.Catalog
             CreateButton("Alumno", new Vector2(0f, -55f), () =>
             {
                 authorization.Select(UserRole.Student);
-                ShowStudentDashboard();
+                StudentNavigation.Reset();
+                selectedSubject = null;
+                selectedExam = null;
+                studentSubjectPage = 0;
+                ShowStudentSubjectSelection();
             }, new Vector2(480f, 82f));
             SetStatus("Selecciona un perfil para continuar.");
         }
 
-        private void ShowStudentDashboard()
+        public void ShowStudentSubjectSelection()
         {
-            CreatePanel("Modo Alumno", PortalScreen.StudentDashboard, new Vector2(940f, 690f));
-            CreateTextOnPanel("Consulta las asignaturas publicadas y elige un examen.",
-                new Vector2(0f, 135f), 28f, new Vector2(820f, 80f));
-            CreateButton("Elegir examen", new Vector2(0f, 25f), ShowStudentExamSelection, new Vector2(500f, 82f));
-            CreateButton("Volver", new Vector2(0f, -90f), ShowRoleSelection, new Vector2(360f, 72f), true);
-            SetStatus("Los controles de edición solo están disponibles en modo Profesor.");
+            CreatePanel("Elige una asignatura", PortalScreen.StudentSubjectSelection, new Vector2(1040f, 900f));
+            var subjects = StudentNavigation.Subjects;
+            var pageCount = Mathf.Max(1, Mathf.CeilToInt(subjects.Count / (float)StudentPageSize));
+            studentSubjectPage = Mathf.Clamp(studentSubjectPage, 0, pageCount - 1);
+            var first = studentSubjectPage * StudentPageSize;
+            for (var index = first; index < Mathf.Min(first + StudentPageSize, subjects.Count); index++)
+            {
+                var subject = subjects[index];
+                var count = repository.PublishedExams(subject.id).Count;
+                var button = CreateButton($"{subject.name}\n{count} examen{(count == 1 ? string.Empty : "es")} publicado{(count == 1 ? string.Empty : "s")}",
+                    new Vector2(0f, 245f - (index - first) * 100f),
+                    () => SelectStudentSubject(subject.id), new Vector2(820f, 82f));
+                button.name = $"Seleccionar asignatura {subject.id}";
+            }
+            if (pageCount > 1)
+            {
+                CreateButton("Página anterior", new Vector2(-230f, -175f), () => ChangeSubjectPage(-1), new Vector2(390f, 68f));
+                CreateButton("Página siguiente", new Vector2(230f, -175f), () => ChangeSubjectPage(1), new Vector2(390f, 68f));
+            }
+            CreateButton("Volver", new Vector2(0f, -265f), ShowRoleSelection, new Vector2(360f, 68f), true);
+            SetStatus(subjects.Count == 0 ? "No hay asignaturas con exámenes publicados." :
+                $"Página {studentSubjectPage + 1}/{pageCount} · {subjects.Count} asignaturas disponibles");
+        }
+
+        private void SelectStudentSubject(string subjectId)
+        {
+            if (!StudentNavigation.SelectSubject(subjectId))
+            {
+                SetStatus("La asignatura ya no tiene exámenes publicados.");
+                return;
+            }
+            selectedSubject = StudentNavigation.SelectedSubject;
+            selectedExam = null;
+            studentExamPage = 0;
+            ShowStudentExamSelection();
+        }
+
+        private void ChangeSubjectPage(int offset)
+        {
+            studentSubjectPage += offset;
+            ShowStudentSubjectSelection();
         }
 
         private void ShowStudentExamSelection()
         {
-            CreatePanel("Selecciona un examen", PortalScreen.ExamSelection, new Vector2(940f, 720f));
-            var subjects = repository.PublishedSubjects();
-            if (selectedExam == null || selectedExam.status != ExamStatus.Published)
+            if (StudentNavigation.SelectedSubject == null)
             {
-                selectedSubject = subjects.FirstOrDefault();
-                selectedExam = selectedSubject == null ? null : repository.PublishedExams(selectedSubject.id).FirstOrDefault();
+                ShowStudentSubjectSelection();
+                return;
             }
-            CreateButton("Examen anterior", new Vector2(-230f, 70f), () => SelectPublishedExam(-1), new Vector2(380f, 76f));
-            CreateButton("Examen siguiente", new Vector2(230f, 70f), () => SelectPublishedExam(1), new Vector2(380f, 76f));
-            CreateButton("Comenzar examen", new Vector2(0f, -45f), StartSelectedExam, new Vector2(500f, 82f));
-            CreateButton("Volver", new Vector2(0f, -150f), ShowStudentDashboard, new Vector2(340f, 68f), true);
-            RefreshSelectionStatus();
+            CreatePanel(StudentNavigation.SelectedSubject.name, PortalScreen.StudentExamSelection, new Vector2(1040f, 900f));
+            var exams = StudentNavigation.Exams;
+            var pageCount = Mathf.Max(1, Mathf.CeilToInt(exams.Count / (float)StudentPageSize));
+            studentExamPage = Mathf.Clamp(studentExamPage, 0, pageCount - 1);
+            var first = studentExamPage * StudentPageSize;
+            for (var index = first; index < Mathf.Min(first + StudentPageSize, exams.Count); index++)
+            {
+                var exam = exams[index];
+                var selected = StudentNavigation.SelectedExam?.id == exam.id;
+                var button = CreateButton($"{(selected ? "✓ " : string.Empty)}{exam.title}\n{exam.questions.Count} preguntas",
+                    new Vector2(0f, 245f - (index - first) * 100f),
+                    () => SelectStudentExam(exam.id), new Vector2(820f, 82f));
+                button.name = $"Seleccionar examen {exam.id}";
+            }
+            if (pageCount > 1)
+            {
+                CreateButton("Página anterior", new Vector2(-230f, -175f), () => ChangeExamPage(-1), new Vector2(390f, 68f));
+                CreateButton("Página siguiente", new Vector2(230f, -175f), () => ChangeExamPage(1), new Vector2(390f, 68f));
+            }
+            CreateButton("Comenzar examen", new Vector2(-220f, -265f), StartSelectedExam, new Vector2(410f, 72f));
+            CreateButton("Volver a asignaturas", new Vector2(240f, -265f), ReturnToStudentSubjects, new Vector2(440f, 72f), true);
+            SetStatus(StudentNavigation.SelectedExam == null
+                ? $"Página {studentExamPage + 1}/{pageCount} · elige un examen concreto."
+                : $"Seleccionado: {StudentNavigation.SelectedExam.title}");
+        }
+
+        private void SelectStudentExam(string examId)
+        {
+            if (!StudentNavigation.SelectExam(examId))
+            {
+                SetStatus("El examen no está publicado en esta asignatura.");
+                return;
+            }
+            selectedSubject = StudentNavigation.SelectedSubject;
+            selectedExam = StudentNavigation.SelectedExam;
+            ShowStudentExamSelection();
+        }
+
+        private void ChangeExamPage(int offset)
+        {
+            studentExamPage += offset;
+            ShowStudentExamSelection();
+        }
+
+        private void ReturnToStudentSubjects()
+        {
+            StudentNavigation.ReturnToSubjects();
+            selectedSubject = null;
+            selectedExam = null;
+            ShowStudentSubjectSelection();
         }
 
         private void ShowTeacherPanel()
@@ -163,13 +253,6 @@ namespace VRPuzzleAcademy.Catalog
             var publish = selectedExam.status != ExamStatus.Published;
             if (repository.SetPublished(selectedExam.id, publish, out var error)) Save();
             SetStatus(error ?? (publish ? "Examen publicado." : "Examen despublicado."));
-        }
-
-        private void SelectPublishedExam(int offset)
-        {
-            var all = repository.PublishedSubjects().SelectMany(subject =>
-                repository.PublishedExams(subject.id).Select(exam => (subject, exam))).ToArray();
-            SelectNext(all, offset);
         }
 
         private void SelectTeacherExam(int offset)

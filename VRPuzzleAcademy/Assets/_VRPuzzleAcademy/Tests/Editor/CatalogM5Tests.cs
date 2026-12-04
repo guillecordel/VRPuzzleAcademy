@@ -52,6 +52,83 @@ namespace VRPuzzleAcademy.Tests
                 "Una operación no autorizada no debe cambiar el catálogo.");
         }
 
+        [Test]
+        public void StudentNavigation_FiltersSubjectsAndSelectsExactExamWithoutMutation()
+        {
+            var catalog = CatalogWithPublishedExam();
+            catalog.subjects[0].exams.Add(new ExamRecord
+            {
+                id = "exam-second", subjectId = "subject", title = "Segundo publicado",
+                status = ExamStatus.Published, questions = Questions(7)
+            });
+            catalog.subjects[0].exams.Add(new ExamRecord
+            {
+                id = "draft-hidden", subjectId = "subject", title = "Borrador oculto",
+                status = ExamStatus.Draft, questions = Questions(6)
+            });
+            catalog.subjects.Add(new SubjectRecord
+            {
+                id = "other-subject", name = "Otra asignatura", exams = new List<ExamRecord>
+                {
+                    new ExamRecord
+                    {
+                        id = "other-exam", subjectId = "other-subject", title = "Otro publicado",
+                        status = ExamStatus.Published, questions = Questions(6)
+                    }
+                }
+            });
+            catalog.subjects.Add(new SubjectRecord
+            {
+                id = "draft-only", name = "Solo borradores", exams = new List<ExamRecord>
+                {
+                    new ExamRecord
+                    {
+                        id = "only-draft", subjectId = "draft-only", title = "No visible",
+                        status = ExamStatus.Draft, questions = Questions(6)
+                    }
+                }
+            });
+            var before = JsonUtility.ToJson(catalog);
+            var authorization = new LocalRoleAuthorization();
+            authorization.Select(UserRole.Student);
+            var navigator = new StudentCatalogNavigator(new CatalogRepository(catalog, authorization));
+
+            CollectionAssert.AreEquivalent(new[] { "subject", "other-subject" },
+                navigator.Subjects.Select(subject => subject.id));
+            Assert.IsFalse(navigator.Subjects.Any(subject => subject.id == "draft-only"));
+            Assert.IsTrue(navigator.SelectSubject("subject"));
+            CollectionAssert.AreEquivalent(new[] { "exam", "exam-second" },
+                navigator.Exams.Select(exam => exam.id));
+            Assert.IsTrue(navigator.Exams.All(exam => exam.subjectId == "subject" && exam.status == ExamStatus.Published));
+            Assert.IsTrue(navigator.SelectExam("exam-second"));
+            Assert.AreEqual("exam-second", navigator.SelectedExam.id);
+            Assert.IsFalse(navigator.SelectExam("other-exam"),
+                "No debe poder elegir un examen perteneciente a otra asignatura.");
+            navigator.ReturnToSubjects();
+            Assert.IsNull(navigator.SelectedExam);
+            Assert.AreEqual(before, JsonUtility.ToJson(catalog), "Navegar no debe modificar el catálogo persistente.");
+        }
+
+        [Test]
+        public void InitialMenuPose_IsHorizontalInFrontAndFacesCamera()
+        {
+            var cameraPosition = new Vector3(3.2f, 1.68f, -4.5f);
+            var cameraForward = new Vector3(-.72f, .34f, -.55f).normalized;
+            var pose = InitialMenuPlacement.CalculatePose(cameraPosition, cameraForward, 1.7f);
+            var horizontalForward = Vector3.ProjectOnPlane(cameraForward, Vector3.up).normalized;
+            var cameraToMenu = pose.Position - cameraPosition;
+
+            Assert.AreEqual(1.7f, cameraToMenu.magnitude, .0001f);
+            Assert.AreEqual(cameraPosition.y, pose.Position.y, .0001f);
+            Assert.Greater(Vector3.Dot(cameraToMenu.normalized, horizontalForward), .999f,
+                "El menú debe quedar delante de la dirección horizontal de la cabeza.");
+            var canvasFrontTowardUser = -(pose.Rotation * Vector3.forward);
+            Assert.Greater(Vector3.Dot(canvasFrontTowardUser, -horizontalForward), .999f,
+                "La cara visible del Canvas debe mirar hacia el usuario.");
+            Assert.Greater(Vector3.Dot(pose.Rotation * Vector3.up, Vector3.up), .999f,
+                "El panel debe permanecer vertical.");
+        }
+
         [TestCase(5)]
         [TestCase(13)]
         public void Publish_RejectsQuestionCountsOutsidePuzzleRange(int count)
