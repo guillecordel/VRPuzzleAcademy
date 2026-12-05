@@ -1,5 +1,42 @@
 # Estado del proyecto
 
+## M5.3: confort del cuestionario y seguridad junto a la mesa (2026-12-05)
+
+- Partiendo de M5.2, `QuizView` coloca una sola vez el panel propio del
+  cuestionario a 1,2 m de la pose de cabeza, mantiene su altura y lo orienta
+  hacia el usuario. Amplía la superficie a 1000×660, aumenta la escala efectiva
+  del panel, los textos (30–38 pt) y las respuestas (450×116), sin mover el
+  Canvas compartido de navegación ni las coordenadas del puzzle.
+- Diagnóstico físico de la instancia oficial de XR Origin Hands: hereda un
+  `CharacterController` con altura 1,361 m, centro Y 0,761 m, `stepOffset` 0,5 m,
+  pendiente 45° y `skinWidth` 0,08 m. El proveedor de gravedad XRI usa el
+  controlador y actualiza su centro; su máscara de suelo (51) incluye Default.
+  La mesa, base azul y marcadores se generaban en Default. La combinación podía
+  tratar la mesa como suelo y permitir subir hasta medio metro.
+- La instancia del puzzle coloca mesa/base/marcadores en `Ignore Raycast`, que
+  la máscara de gravedad 51 excluye, pero que conserva colisión física con las
+  piezas. El `stepOffset` se reduce a 0,02 m mientras existe el puzzle y se
+  restaura al destruirlo/reiniciar. Un perímetro visual sin collider avisa al
+  acercarse; nunca mueve cámara, cabeza ni XR Origin. SafetyFloor permanece
+  separado y no cambia.
+- Unity 6000.3.27f2 compiló el proyecto y ejecutó **61/61 EditMode** y
+  **8/8 PlayMode**, sin fallos, inconclusas ni omitidas. XML:
+  `/tmp/vrpa-m53-editmode.xml` y `/tmp/vrpa-m53-playmode.xml`.
+- Build Android terminó con `Build Finished, Result: Success`. `aapt` confirma
+  `com.vrpuzzleacademy.game`, versión 0.5.3/código 11, SDK 32/34 y ARM64;
+  `apksigner` verifica APK Signature Scheme v2. APK:
+  `VRPuzzleAcademy/Builds/Android/VRPuzzleAcademy-Quest2-v0.5.3-m53-comfort-fix.apk`,
+  SHA-256 `8d73320e01cece6cf4a642f4c62ab98e4e12df14a3fcfac3350ca4e25367c303`.
+  El archivo contiene IL2CPP ARM64, Unity OpenXR y OpenXR Hands. SHA-256:
+  `8d73320e01cece6cf4a642f4c62ab98e4e12df14a3fcfac3350ca4e25367c303`.
+  Quest 2 debe confirmar visualmente el panel y el comportamiento al acercarse
+  a la mesa. M5.3 queda pendiente de aceptación física.
+- Dos commits M5.3 están creados con la identidad Git configurada del usuario;
+  la documentación final se añadirá en otro commit. No existe remoto Git
+  configurado. `gh` está instalado, pero la sesión `guillecordel` informa que
+  su token es inválido y la API no conecta; no se ha creado ni publicado ningún
+  repositorio remoto.
+
 ## M5.2: navegación jerárquica y orientación inicial XR (2026-12-04)
 
 - La prueba física de v0.5.1 confirmó buena legibilidad, creación de contenido

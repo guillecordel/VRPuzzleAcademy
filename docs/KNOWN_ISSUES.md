@@ -1,5 +1,31 @@
 # Incidencias conocidas
 
+## K-033 — M5.3 requiere aceptación física en Quest 2
+
+- Fecha: 2026-12-05. Fase: M5.3. Severidad: gate físico.
+- El código coloca el Quiz a 1,2 m y escala su panel de forma independiente.
+  El Editor verifica pose y orientación, pero no la legibilidad binocular,
+  distancia percibida ni solapamiento visual con el tablero en el visor.
+- La causa del ascenso era el `CharacterController` heredado del rig XRI, con
+  `stepOffset=0,5 m`, junto con la máscara de suelo 51 que incluía los colliders
+  de la mesa en Default. Durante puzzle se excluyen esos objetos de la máscara
+  de gravedad y se limita el escalón a 0,02 m; un aviso visual no físico marca
+  la proximidad. La prueba automatizada no reemplaza el room scale real.
+- Estado: build v0.5.3 listo; confirmar en Quest 2 que la mesa bloquea sin
+  elevación, que la altura de cámara se mantiene y que manos/mandos alcanzan
+  piezas y slots. M5.3 permanece sin validar físicamente.
+
+## K-034 — Publicación GitHub detenida por autenticación local
+
+- Fecha: 2026-12-05. Fase: entrega M5.3. Severidad: bloqueo de publicación.
+- No hay remoto configurado. `gh auth status` informa que el token activo de
+  `guillecordel` es inválido y `gh repo list` no pudo conectar con la API. No se
+  ha podido determinar remotamente si ya existe `VRPuzzleAcademy`, ni crear o
+  publicar un repositorio.
+- Resolución pendiente: reautenticar `gh` como la cuenta del usuario; después
+  comprobar el repositorio existente o crear `VRPuzzleAcademy` privado y hacer
+  push sin force.
+
 ## K-032 — M5.2 pendiente de validación física en Quest 2
 
 - Fecha: 2026-12-04. Fase: M5.2. Severidad: gate físico.

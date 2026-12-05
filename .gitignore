@@ -8,6 +8,9 @@
 [Uu]ser[Ss]ettings/
 MemoryCaptures/
 Recordings/
+.utmp/
+**/_Recovery/
+**/_Recovery.meta
 
 # IDE and editor files
 .idea/
@@ -38,3 +41,13 @@ Thumbs.db
 *.pfx
 *.mobileprovision
 *.entitlements
+VRPuzzleAcademy_PuzzleImages.zip
+VRPuzzleAcademy_PuzzleImages/
+VRPuzzleAcademy/Assets/Resources.meta
+VRPuzzleAcademy/Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/
+VRPuzzleAcademy/Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator.meta
+VRPuzzleAcademy/Assets/TextMesh Pro/Examples & Extras/
+VRPuzzleAcademy/Assets/TextMesh Pro/Examples & Extras.meta
+catalogo-quest-m5.json
+catalogo-quest.json
+examen_accesibilidad_demo.json

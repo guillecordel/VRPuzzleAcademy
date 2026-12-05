@@ -1,5 +1,18 @@
 # Registro de cambios
 
+## 2026-12-05 — M5.3 confort visual y proximidad de mesa
+
+- El panel Quiz tiene pose independiente a 1,2 m, escala y tipografía mayores,
+  respuestas más grandes y espaciadas. El Canvas de navegación M5.2 conserva
+  su colocación.
+- La mesa y sus partes se excluyen del sondeo de suelo del proveedor de
+  gravedad XRI; `stepOffset` se reduce de 0,5 m a 0,02 m durante el puzzle y
+  se restaura al salir. El borde de aviso de proximidad es visual, sin collider;
+  no mueve la pose room scale. El collider de la mesa continúa para cubos.
+- Unity 6000.3.27f2: 61/61 EditMode y 8/8 PlayMode. `aapt` verificó package,
+  versión 0.5.3/código 11, SDK 32/34 y ARM64; `apksigner` verificó la firma v2.
+  La prueba física Quest 2 sigue pendiente.
+
 ## 2026-12-04 — M5.2 asignaturas jerárquicas y menú frente al usuario
 
 - Registrada la prueba física positiva de v0.5.1 para legibilidad, creación y

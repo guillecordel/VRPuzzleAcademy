@@ -1,5 +1,37 @@
 # Plan de pruebas M5 — autoría, roles y persistencia
 
+## M5.3 — confort del cuestionario y seguridad de la mesa
+
+### Automatización ejecutada
+
+- Unity `6000.3.27f2`, copia aislada de verificación:
+  - EditMode: **61 passed, 0 failed, 0 inconclusive, 0 skipped**.
+  - PlayMode: **8 passed, 0 failed, 0 inconclusive, 0 skipped**.
+- XML: `/tmp/vrpa-m53-editmode.xml` y `/tmp/vrpa-m53-playmode.xml`.
+- Se prueban distancia/orientación horizontal del Quiz a 1,2 m, tipografía y
+  botones aumentados, Canvas compartido inmóvil, parámetros reales del
+  `CharacterController` del rig oficial, limitación del escalón, alerta sin
+  collider ni movimiento de cabeza, restauración al reiniciar, collider de
+  mesa para física, piezas y SafetyFloor.
+- Build Android ARM64/IL2CPP terminado. APK:
+  `Builds/Android/VRPuzzleAcademy-Quest2-v0.5.3-m53-comfort-fix.apk`.
+
+### Prueba manual pendiente en Meta Quest 2
+
+1. Instalar el APK v0.5.3 sin borrar datos de la aplicación.
+2. Entrar como Alumno, seleccionar asignatura/examen y comenzar.
+3. Confirmar que el enunciado y las cuatro respuestas están cómodos y legibles,
+   aproximadamente a 1,2 m, sin que el panel siga continuamente la cabeza.
+4. Completar preguntas y comprobar piezas, manipulación, tablero y SafetyFloor
+   como en M5.2.
+5. Durante montaje, acercarse lentamente a la mesa en room scale. Confirmar que
+   la posición vertical del usuario/cámara no se eleva ni acumula cambios, que
+   aparece el borde naranja al acercarse y que la mesa conserva su colisión con
+   las piezas. No avanzar el cuerpo atravesando mobiliario real.
+6. Confirmar agarre, movimiento y colocación de cubos con manos y mandos.
+
+M5.3 no está aceptado hasta que el usuario complete estos pasos en Quest 2.
+
 ## M5.2 — verificación ejecutada
 
 - Unity 6000.3.27f2, copia aislada: **56/56 EditMode** y **7/7 PlayMode**;
